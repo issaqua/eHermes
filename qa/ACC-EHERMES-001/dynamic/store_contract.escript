@@ -1,5 +1,5 @@
 #!/usr/bin/env escript
-%% ACC-EHERMES-001 r2 -- dynamic contract checks against a running ehermes node.
+%% ACC-EHERMES-001 r3 -- dynamic contract checks against a running ehermes node.
 %% Contract source: ADR-0006 write-path rules 1-7 + storage design doc §11
 %% (docs/design/storage-mnesia-2026-12-31.md @ a269897) — the ratified callback
 %% names: write/3, read/2, claim/4, new_id/0, health_snapshot/0, fence/1.
@@ -228,8 +228,8 @@ rp2(Node) ->
     D0 = digest_pairs(H0),
     D1 = digest_pairs(H1),
     case {Run, T0 == T1, D0 == D1, D0 /= []} of
-        {true, true, true, true} -> {pass, "20 probe loads: schema running, tables unchanged, digest heads stable (rule 7)"};
-        {false, _, _, _} -> {fail, "schema not running after probe load"};
+        {yes, true, true, true} -> {pass, "20 probe loads: schema running, tables unchanged, digest heads stable (rule 7)"};
+        {no, _, _, _} -> {fail, "schema not running after probe load"};
         {_, false, _, _} -> {fail, "table set changed under probe load"};
         {_, _, true, false} -> {fail, "no digest keys in health_snapshot -- row stability unverifiable here (key presence is RP-1)"};
         {_, _, false, true} -> {fail, "digest heads changed under probe load (probe is not read-only)"}

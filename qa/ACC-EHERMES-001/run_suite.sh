@@ -287,6 +287,6 @@ if [ "$MODE" = "dynamic" ]; then run_dynamic; else
 fi
 
 V=$(compute_verdict "$RESULTS")
-echo "ACC-EHERMES-001 r2 verdict: $V"
+echo "ACC-EHERMES-001 r3 verdict: $V"
 echo "results: $RESULTS"
 [ "${V%%|*}" = "PASS" ] && exit 0 || exit 1
