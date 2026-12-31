@@ -1,0 +1,31 @@
+{
+ "rows_a": 300,
+ "rows_b": 300,
+ "errors": [
+  [
+   "EHCB-r1-KB-07",
+   2,
+   "A",
+   "None"
+  ],
+  [
+   "EHCB-r1-PS-06",
+   0,
+   "A",
+   "None"
+  ],
+  [
+   "EHCB-r1-SR-08",
+   1,
+   "A",
+   "None"
+  ]
+ ],
+ "energy_start_kwh": 6187.509999999999,
+ "energy_stop_kwh": 6187.59,
+ "engine_served_model_start": "Qwen4-35B-A3B-GSQ-RCO-Swift-Q3_K_XL.basalt",
+ "engine_served_model_stop": "Qwen4-35B-A3B-GSQ-RCO-Swift-Q3_K_XL.basalt",
+ "queue_depth_note": "read per row at admission from engine /metrics",
+ "seed": 10283087655432328115,
+ "elapsed_s": 8787
+}

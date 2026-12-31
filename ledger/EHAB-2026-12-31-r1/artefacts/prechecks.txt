@@ -1,0 +1,14 @@
+PASS protocol_sha 
+PASS corpus_manifest_sha 
+PASS corpus_per_item_sha 
+PASS map_yaml_sha 
+PASS pins_txt_sha 
+PASS arm_a_commit d8778557d325
+PASS arm_b_commit 4815c7d66ef2
+PASS arm_b_tree_clean 
+PASS engine_health 
+PASS engine_served_model Qwen4-35B-A3B-GSQ-RCO-Swift-Q3_K_XL.basalt
+PASS shim_alive 
+PASS ha_energy_sensor 6187.510 kWh
+engine_served_model=Qwen4-35B-A3B-GSQ-RCO-Swift-Q3_K_XL.basalt
+energy_start_kwh=6187.509999999999

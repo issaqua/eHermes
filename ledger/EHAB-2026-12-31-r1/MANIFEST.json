@@ -1,0 +1,98 @@
+{
+ "arm_a": {
+  "annotated_tag_object": "e143806669d1f8ae13c5d965afc4959afe017f7a",
+  "clone": "/opt/data/profiles/erlang-developer/cache/scratch/arm-a-v112",
+  "config": "AIAgent(model=pin, base_url=shim, max_iterations=2, enabled_toolsets=[])",
+  "engine": "upstream hermes-agent v1.1.2",
+  "peeled_commit": "d8778557d325ba4ad5c7da02ec9717c7e7b72e66"
+ },
+ "arm_b": {
+  "commit": "4815c7d66ef27ff5fbf45979797370664dcc23c9601d6791fe5f53c3b3312ee3",
+  "commits_since_freeze": [
+   "854f2b126f75494720a036729c4a7ee843f6369b4f9621666d9f5bd3cc329311 (ehr_json control-char escape fix, regression json_ctrl_escape)",
+   "4815c7d66ef27ff5fbf45979797370664dcc23c9601d6791fe5f53c3b3312ee3 (ehr_provider_http chunk-framing/SSE buffer separation, measured desync fix)"
+  ],
+  "engine": "eHermes (Erlang/OTP)",
+  "node": "ehr_campaign@127.0.0.1 (disposable, fresh mnesia dir node-data-r5)"
+ },
+ "artefacts": {
+  "arm-a-raw.jsonl": "8c1607df7c1b1f909820874ecb7a3cf9685bca38aae3aa54857b96ad9f82cf0a",
+  "arm-b-raw.jsonl": "436a47a4da76501686322c03b3d76207be49628d4779f1e21953f2ba549769c0",
+  "prechecks.txt": "ca181c2e5ff1fc328eff5856ee3778d174640125b2e2701f7e67b9e3ae6898d5",
+  "run-summary.json": "5d2e49806b68b6c2a7000c0903f711204d61c03f94ccc03edf5ce5cd34c0d087"
+ },
+ "campaign_id": "EHAB-2026-12-31-r1",
+ "corpus": {
+  "authorship": "quality-engineer (builder did not author, D-058/D-074)",
+  "corpus_id": "EHCB-2026-12-31-r1",
+  "items": 100,
+  "manifest_sha256": "b22846ec53efc2223e46db27edb014c6df8531b633fb82222628a0072a7b99b9"
+ },
+ "errors": [
+  [
+   "EHCB-r1-KB-07",
+   2,
+   "A",
+   "None"
+  ],
+  [
+   "EHCB-r1-PS-06",
+   0,
+   "A",
+   "None"
+  ],
+  [
+   "EHCB-r1-SR-08",
+   1,
+   "A",
+   "None"
+  ]
+ ],
+ "generated_at": "2026-12-31T14:29:07Z",
+ "harness": {
+  "arm_a_iteration_semantics": "MEASURED: 3/300 Arm A rows (KB-07 r2, PS-06 r0, SR-08 r1) ended completed=false finish_reason=null under max_iterations=2 (upstream agent-loop semantics); content + tokens recorded in artefacts and graded fail on recorded content per exact_match; rows committed as outcome=error (no drops, section 8).",
+  "auth_shim": "127.0.0.1:18081 -> basalt.int:8080, Bearer->x-api-key (engine gen changed 2026-12-31 during prep, before campaign start); symmetric both arms; pinned trees unpatched",
+  "context_injection": "oracle source materialized at frozen commit 2832b73 (git show/ls-tree) or map.yaml working-tree sha-verified; SYSTEM slot identical both arms; user message = item prompt verbatim; no tools either arm",
+  "energy": {
+   "delta_kwh": 0.08,
+   "note": "per-row delta = reading at row admission minus campaign start; counter resolution limits short-window deltas (documented, not fabricated)",
+   "sensor": "sensor.sigen_plant_total_imported_energy",
+   "series": "whole_lab",
+   "start_kwh": 6187.509999999999,
+   "stop_kwh": 6187.59
+  },
+  "grader_digest": "71c6efba4aeb692efff557f9004ebf46e0e583f5a2d703efdb14cfa0e2eaeb22",
+  "graders": "corpus-graders-r1 (exact_match/int_eq/set_eq/contains/regex) + semantic-rubric-r1 (word cap + >=2 distinctive citations; sampled-deliberation-tier audit label)",
+  "max_tokens_asymmetry": "MEASURED: Arm B capped max_tokens=1024 (model_configs); Arm A ran with engine-default cap (no explicit max_tokens; measured 44/300 completions >1024, max 8191). Disclosed for the certifying seat - completion-length/ttft comparability caveat."
+ },
+ "interleave": {
+  "order": "strict A->B per (item, repeat), pairs in derive_seed(campaign,run) order",
+  "pairs": 300,
+  "repeats": 3,
+  "seed": 10283087655432328115
+ },
+ "model_pin": {
+  "alias": "Qwen4-35B-A3B-GSQ-RCO-Swift-Q3_K_XL.basalt",
+  "engine_slot": "basalt-1",
+  "generation_guard": "orchestrator aborts if /health served model moves (\u00a73.3)"
+ },
+ "protocol": {
+  "doc": "docs/AB-PROTOCOL-2026-12-31-r1.md",
+  "sha256": "c982da6c17a265a0ecc7019fa3293aa75c1b4a2a529ff4c28a045dc951524323"
+ },
+ "rows_file_sha256": "97e7979b2558a903dd443aaa7320c349874b7e9f7463e88c34057c8a35f5d523",
+ "run_id": "run-001",
+ "schema": "EHAB-manifest-r1",
+ "verdict": null,
+ "verdict_note": "NO verdict from this seat (D-058): certification by parent-run reproduction, routed to the certification card (child of t_417aef32)",
+ "verification": {
+  "arms": {
+   "A": 300,
+   "B": 300
+  },
+  "chain_errors": 0,
+  "head_row_sha256": "75285b478fcce82c2fe53841f78ce487fc60c1fd3996f2e66ecdf8e0b2908719",
+  "rows": 600,
+  "unique_join_keys": 300
+ }
+}
