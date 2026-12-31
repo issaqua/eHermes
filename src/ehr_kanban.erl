@@ -6,7 +6,7 @@
 -export([start_link/0, init/1, handle_call/3, handle_cast/2,
          handle_info/2, terminate/2, code_change/3,
          create_board/1, list_boards/0, create_card/2, list_cards/1,
-         claim_card/2, move_card/2]).
+         claim_card/2, move_card/2, run_prompt/2]).
 
 -spec start_link() -> {ok, pid()} | ignore | {error, term()}.
 start_link() ->
@@ -89,6 +89,41 @@ move_card(CardId, Status) when is_atom(Status) ->
     end;
 move_card(_, _) ->
     {error, bad_status}.
+
+%% Kanban surface hook: a card's title+body is the prompt; the card is
+%% claimed (claims table, fail-closed), moved running -> done/error around
+%% one gateway-ingest turn. Opts pass through to ehr_gateway:ingest
+%% (profile, model, session_id, channel, meta, timeout_ms) plus claimant.
+-spec run_prompt(binary(), map()) -> {ok, map()} | {error, term()}.
+run_prompt(CardId, Opts) when is_binary(CardId), is_map(Opts) ->
+    case ehermes_store:read(kanban_cards, CardId) of
+        {ok, C} when element(1, C) =:= kanban_card ->
+            Claimant = maps:get(claimant, Opts, {kanban, node()}),
+            case claim_card(CardId, Claimant) of
+                ok ->
+                    Prompt = <<(C#kanban_card.title)/binary, "\n",
+                               (C#kanban_card.body)/binary>>,
+                    _ = move_card(CardId, running),
+                    Profile = maps:get(profile, Opts, <<"default">>),
+                    Envelope0 = maps:without([claimant, profile], Opts),
+                    Envelope = Envelope0#{prompt => Prompt},
+                    R = ehr_gateway:ingest(Profile, Envelope),
+                    _ = move_card(CardId,
+                                  case R of
+                                      {ok, _} -> done;
+                                      _ -> error
+                                  end),
+                    R;
+                {error, R} ->
+                    {error, R}
+            end;
+        {error, not_found} ->
+            {error, not_found};
+        _ ->
+            {error, {bad_card_row}}
+    end;
+run_prompt(_, _) ->
+    {error, bad_args}.
 
 -spec handle_call(term(), term(), map()) -> {reply, term(), map()}.
 handle_call(_Request, _From, State) ->

@@ -12,14 +12,14 @@ Every module row below carries DCS-R1-UNRATIFIED (ADR-0005 rule 2).
 
 | surface | eHermes modules | disposition | dcs |
 |---|---|---|---|
-| gateway | ehr_gateway, ehr_gateway_sup | convert (status + channel registry v1; platform wire adapters are change rows) | DCS-R1-UNRATIFIED |
+| gateway | ehr_gateway, ehr_gateway_sup | convert (status + channel registry + ingress prompt path; platform wire adapters are change rows) | DCS-R1-UNRATIFIED |
 | channels | ehr_gateway (ehermes_channel host), ehermes_channel | convert (channel behaviour + registry; transport adapters over wire) | DCS-R1-UNRATIFIED |
 | tools | ehr_tool, ehr_tool_sup, ehermes_tool | convert (registry + dispatch; tool modules are ehermes_tool plugins) | DCS-R1-UNRATIFIED |
-| cron | ehr_cron, ehr_cron_sup, ehermes_job | convert (ONE scheduler process invariant; job modules are ehermes_job plugins) | DCS-R1-UNRATIFIED |
-| kanban | ehr_kanban, ehr_kanban_sup | convert (boards/cards + claims-table assignment) | DCS-R1-UNRATIFIED |
-| sessions | ehr_session_sup (simple_one_for_one, temporary), ehr_session_worker | convert | DCS-R1-UNRATIFIED |
+| cron | ehr_cron, ehr_cron_sup, ehermes_job, ehr_job_prompt | convert (ONE scheduler process invariant; job modules are ehermes_job plugins; ehr_job_prompt executes kv_config prompts via gateway ingress) | DCS-R1-UNRATIFIED |
+| kanban | ehr_kanban, ehr_kanban_sup | convert (boards/cards + claims-table assignment; run_prompt card hook over gateway ingress) | DCS-R1-UNRATIFIED |
+| sessions | ehr_session_sup (simple_one_for_one, temporary), ehr_session_worker | convert (agent-core prompt path: bounded tool rounds, messages + telemetry rows best-effort) | DCS-R1-UNRATIFIED |
 | config | ehr_config, ehr_config_sup | convert (kv_config store-backed) | DCS-R1-UNRATIFIED |
-| model | ehr_model, ehr_model_sup, ehermes_model | convert (registry; provider chat over wire, credentials from estate secret store — v1 chat/2 fails closed not_configured) | DCS-R1-UNRATIFIED |
+| model | ehr_model, ehr_model_sup, ehermes_model, ehr_provider_http | convert (registry + config-driven chat dispatch to the wire adapter; provider chat over wire, credentials from estate secret store — unconfigured models fail closed not_configured) | DCS-R1-UNRATIFIED |
 | skills | ehr_skills, ehr_skills_sup | convert (skill_usage tracking) | DCS-R1-UNRATIFIED |
 | health | ehr_health, ehr_health_sup, ehr_divergence | convert (read-only probes, cached snapshot) | DCS-R1-UNRATIFIED |
 | storage | ehr_store_txn, ehermes_store, ehr_store_ids, ehr_hex, ehr_json, ehr_mirror_sup, ehr_mirror_worker | convert (fail-closed write path, epoch fence, uuidv7, claims, journal, Git mirror, divergence alarm) | DCS-R1-UNRATIFIED |
@@ -29,7 +29,7 @@ Every module row below carries DCS-R1-UNRATIFIED (ADR-0005 rule 2).
 
 | consumer | eHermes modules | disposition | dcs |
 |---|---|---|---|
-| con/hermes-main-path | ehr_session_worker, ehr_model, ehr_gateway, ehr_tool | convert | DCS-R1-UNRATIFIED |
+| con/hermes-main-path | ehr_session_worker, ehr_model, ehr_gateway, ehr_tool, ehr_provider_http, ehr_exec | convert | DCS-R1-UNRATIFIED |
 | con/hermes-aux-routing | ehr_model (auxiliary client surface), ehr_gateway | convert | DCS-R1-UNRATIFIED |
 | con/hermes-decision-model | ehr_model | convert | DCS-R1-UNRATIFIED |
 | con/hermes-web-research | ehr_tool (web-research tools as ehermes_tool plugins) | convert | DCS-R1-UNRATIFIED |
@@ -62,21 +62,24 @@ Every module row below carries DCS-R1-UNRATIFIED (ADR-0005 rule 2).
 | ehr_config_sup | config subtree supervisor | convert | DCS-R1-UNRATIFIED |
 | ehr_config | config worker (kv_config store-backed get/put/list) | convert | DCS-R1-UNRATIFIED |
 | ehr_model_sup | model subtree supervisor | convert | DCS-R1-UNRATIFIED |
-| ehr_model | model worker (registry; chat/2 fails closed not_configured) | convert | DCS-R1-UNRATIFIED |
+| ehr_model | model worker (registry; chat/2 dispatches to the configured provider adapter; unconfigured fails closed not_configured) | convert | DCS-R1-UNRATIFIED |
+| ehr_provider_http | OpenAI-completions wire adapter (raw gen_tcp HTTP/1.1 + incremental SSE; httpc {stream,true} ignored and recv charlists measured on the pinned build; https fails closed) | convert | DCS-R1-UNRATIFIED |
 | ehr_session_sup | session subtree supervisor (simple_one_for_one, temporary children) | convert | DCS-R1-UNRATIFIED |
-| ehr_session_worker | session worker (temporary; session death is not app failure) | convert | DCS-R1-UNRATIFIED |
+| ehr_session_worker | session worker (temporary; session death is not app failure; agent-core prompt path with bounded tool rounds) | convert | DCS-R1-UNRATIFIED |
 | ehr_tool_sup | tool subtree supervisor | convert | DCS-R1-UNRATIFIED |
 | ehr_tool | tool worker (registry + dispatch with callback validation) | convert | DCS-R1-UNRATIFIED |
 | ehr_gateway_sup | gateway subtree supervisor | convert | DCS-R1-UNRATIFIED |
-| ehr_gateway | gateway worker (status rows + channel registry) | convert | DCS-R1-UNRATIFIED |
+| ehr_gateway | gateway worker (status rows + channel registry + ingress prompt path with channel reply hook) | convert | DCS-R1-UNRATIFIED |
 | ehr_cron_sup | cron subtree supervisor | convert | DCS-R1-UNRATIFIED |
 | ehr_cron | cron worker (ONE scheduler process; ticks jobs table) | convert | DCS-R1-UNRATIFIED |
+| ehr_job_prompt | ehermes_job plugin: one prompt per fire from kv_config via gateway ingress | convert | DCS-R1-UNRATIFIED |
 | ehr_kanban_sup | kanban subtree supervisor | convert | DCS-R1-UNRATIFIED |
-| ehr_kanban | kanban worker (boards/cards; claims-table assignment) | convert | DCS-R1-UNRATIFIED |
+| ehr_kanban | kanban worker (boards/cards; claims-table assignment; run_prompt card hook) | convert | DCS-R1-UNRATIFIED |
 | ehr_skills_sup | skills subtree supervisor | convert | DCS-R1-UNRATIFIED |
 | ehr_skills | skills worker (skill_usage recording) | convert | DCS-R1-UNRATIFIED |
 | ehr_health_sup | health subtree supervisor | convert | DCS-R1-UNRATIFIED |
 | ehr_health | health worker (read-only readiness/probe aggregation) | convert | DCS-R1-UNRATIFIED |
+| ehr_exec | campaign execution facade (corpus item -> gateway ingress -> ledger-view map; A|B protocol S4/S6) | convert | DCS-R1-UNRATIFIED |
 
 ## Escalations (labelled expected-red, never silently dropped — ADR-0004 rule 4)
 
