@@ -1,5 +1,5 @@
 #!/usr/bin/env escript
-%% ACC-EHERMES-001 r1 — dynamic contract checks against a running ehermes node.
+%% ACC-EHERMES-001 r2 -- dynamic contract checks against a running ehermes node.
 %% Contract source: ADR-0006 write-path rules 1-7 + storage design doc §11
 %% (docs/design/storage-mnesia-2026-12-31.md @ a269897) — the ratified callback
 %% names: write/3, read/2, claim/4, new_id/0, health_snapshot/0, fence/1.
@@ -42,7 +42,7 @@ safe(Id, Family, Fun) ->
         Other -> join([Id, Family, "FAIL", "unexpected: " ++ fmt(Other)])
     catch
         E:C -> join([Id, Family, "FAIL",
-                     "exception (contract divergence — change request, not local fix): "
+                     "exception (contract divergence -- change request, not local fix): "
                      ++ fmt({E, C})])
     end.
 
@@ -56,7 +56,7 @@ t_dyn(Node) ->
     case rpc(Node, supervisor, which_children, [ehr_root_sup]) of
         {badrpc, R} -> {fail, "ehr_root_sup not queryable: " ++ fmt(R)};
         Ch ->
-            Atoms = lists:append([[M || {_, _, _, M} <- C] || C <- Ch]),
+            Atoms = lists:append([M || {_, _, _, M} <- Ch]),
             Missing = [S || S <- subs(), not lists:member(S, Atoms)],
             case Missing of
                 [] -> {pass, "live root tree exposes all ten children"};
@@ -112,12 +112,12 @@ fw1_gate(Node, Floor, Attached) ->
     if
         Attached >= Floor ->
             {fail, "refusal path not exercisable on this topology (attached " ++ fmt(Attached) ++
-                   " >= floor " ++ fmt(Floor) ++ ") — run against a single-node disposable target;"
+                   " >= floor " ++ fmt(Floor) ++ ") -- run against a single-node disposable target;"
                    ++ " degraded-cluster refusal is the external chaos family"};
         true ->
             case rpc(Node, ehermes_store, write, [kv_config, <<"acc/fw1">>, {acc_test, true}]) of
                 {error, {replicas_below_N, _, _}} -> {pass, "write refused with replicas below N (rule 1 shape, §4.1 in-txn gate)"};
-                {ok, _} -> {fail, "write ACCEPTED with replicas below N — fail-closed violated (rule 1)"};
+                {ok, _} -> {fail, "write ACCEPTED with replicas below N -- fail-closed violated (rule 1)"};
                 Other -> {fail, "unexpected write shape: " ++ fmt(Other)}
             end
     end.
@@ -189,7 +189,7 @@ ct1_phase2(Node, CKey, Claimant) ->
                             {pass, "duplicate claim refused, first claimant intact (§3.5); TB-2 abort atomicity = chaos family"};
                         Other -> {fail, "first claim overwritten by refused duplicate: " ++ fmt(Other)}
                     end;
-                ok -> {fail, "duplicate claim ACCEPTED — uniqueness not enforced (rule 4)"};
+                ok -> {fail, "duplicate claim ACCEPTED -- uniqueness not enforced (rule 4)"};
                 Other -> {fail, "unexpected duplicate-claim shape: " ++ fmt(Other)}
             end;
         {ok, T} -> {fail, "claim row missing claimant field: " ++ fmt(T)};
@@ -231,7 +231,7 @@ rp2(Node) ->
         {true, true, true, true} -> {pass, "20 probe loads: schema running, tables unchanged, digest heads stable (rule 7)"};
         {false, _, _, _} -> {fail, "schema not running after probe load"};
         {_, false, _, _} -> {fail, "table set changed under probe load"};
-        {_, _, true, false} -> {fail, "no digest keys in health_snapshot — row stability unverifiable here (key presence is RP-1)"};
+        {_, _, true, false} -> {fail, "no digest keys in health_snapshot -- row stability unverifiable here (key presence is RP-1)"};
         {_, _, false, true} -> {fail, "digest heads changed under probe load (probe is not read-only)"}
     end.
 
