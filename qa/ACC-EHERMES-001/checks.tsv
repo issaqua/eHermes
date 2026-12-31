@@ -1,0 +1,32 @@
+check_id	family	clause	method
+GATE-0	gate	ADR-0006 suite mechanics; org:A-358 citation form (suite id + sha256 pinned at authoring; cite-time vs run-time digest pair)	gate
+NB-1	no-python	ADR-0004 rule 1 (zero .py files in the tree)	static
+NB-2	no-python	ADR-0004 rule 1 (zero Python in build/test/CI scripts; qa/ suite scripts included per DCS r1 R4 surface rule)	static
+NB-3	no-python	ADR-0004 rule 1 + design doc §5 (build leg owns the pipeline gate; acceptance leg independently re-runs it — D-058)	static
+TS-1	tree	ADR-0002 decision block (one OTP application ehermes, release-assembled relx/sys.config)	static
+TS-2	tree	ADR-0002 rule 1 (root supervisor one_for_one, not one_for_all)	static
+TS-3	tree	ADR-0002 decision tree (ten named subtrees: mnesia, config, model, session, tool, gateway, cron, kanban, skills, health)	static
+TS-4	tree	ADR-0002 rule 2 (sessions temporary children of simple_one_for_one; session death != app failure)	static
+TS-DYN	tree	ADR-0002 decision tree (live root tree exposes the ten children)	dynamic
+BC-1	behaviour	ADR-0003 row ehermes_tool (schema/0, execute/2, check/0)	static
+BC-2	behaviour	ADR-0003 row ehermes_channel (connect/1, handle_in/2, send/2)	static
+BC-3	behaviour	ADR-0003 row ehermes_model (chat/2, OpenAI-completions wire)	static
+BC-4	behaviour	ADR-0003 row ehermes_store (read/write/claim/health; Mnesia fail-closed)	static
+BC-5	behaviour	ADR-0003 row ehermes_job (run/1, schedule/0; ONE scheduler process invariant)	static
+BC-6	behaviour	ADR-0003 row ehermes_plugin (register/1; Erlang module form + catalog sha pins)	static
+BC-7	behaviour	ADR-0003 decision (six behaviours; no seventh extension point without an ADR)	static
+FW-1	fail-closed	ADR-0006 write-path rule 1 (write refused unless N replicas attached AND active; {error,{replicas_below_N,Attached,Active}})	dynamic
+FW-2	fail-closed	ADR-0006 write-path rule 2 (epoch fence: stale-epoch rejoin rejected, never merged; {error,epoch_fence})	dynamic
+UI-1	uuidv7	ADR-0006 write-path rule 3 (global ids uuidv7; monotonicity + partition safety)	dynamic
+UI-2	uuidv7	ADR-0006 write-path rule 3 (hand-rolled hex monotonic ids forbidden in spec and suite checks)	static
+CT-1	claims	ADR-0006 write-path rule 4 (id-keyed claims table written in the same transaction as the row it claims)	dynamic
+CT-2	claims	ADR-0006 write-path rule 5 (v1 table floor: sessions, messages, jobs, kanban_boards, kanban_cards, claims, kv_config, epoch_state)	static
+CT-3	claims	ADR-0006 write-path rule 4 (no DDL anywhere relies on unique secondary indexes)	static
+RP-1	probes	ADR-0006 write-path rule 6 (health exposes per-node where_to_write/where_to_commit plus row digests)	dynamic
+RP-2	probes	ADR-0006 write-path rule 7 + ADR-0002 rule 5 (probes read-only; no schema-mutating introspection; cached state only)	dynamic
+PM-1	parity	design doc §4 inventory + ADR-0003 consequences (parity-map artifact names implemented module per convert/change row)	static
+PM-2	parity	ADR-0004 rule 4 + design doc §6 (escalate rows labelled expected-red, never silently dropped)	static
+PM-3	parity	design doc §2 (eight service-map consumer rows con/hermes-main-path, con/hermes-aux-routing, con/hermes-decision-model, con/hermes-web-research, con/hermes-image-gen, con/hermes-arr-skills, con/agent-rbac-sa, con/telegram-notify; map.yaml sha256 b22db383dba5...)	static
+DCS-1	dcs	ADR-0005 rule 2 (DCS-R1-UNRATIFIED marker per module in parity-map row; re-check trigger org:A-2130 due 2027-01-02)	static
+DCS-2	family	ADR-0005 rule 3 + org:D-2128 (deterministic suite never sources the external chaos/malice surface)	static
+EXT-1	family	ADR-0005 rule 3 (chaos/malice external and separate for BOTH families — cited, not embedded)	static
