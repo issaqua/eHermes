@@ -24,7 +24,8 @@ run_checks() ->
               {claims, fun claims/0},
               {epoch_fence, fun fence/0},
               {probes_readonly_stable, fun probes/0},
-              {session_temporary, fun session_temporary/0}],
+              {session_temporary, fun session_temporary/0},
+              {json_ctrl_escape, fun json_ctrl/0}],
     lists:foldl(fun({Name, Fun}, Acc) ->
         case Fun() of
             ok ->
@@ -174,3 +175,29 @@ session_temporary() ->
     end.
 
 fmt(T) -> lists:flatten(io_lib:format("~p", [T])).
+
+%% Regression (measured 2026-12-31, campaign prep): the control-char escape
+%% clause consed three pieces separately onto the accumulator, so the final
+%% lists:reverse/1 scrambled them - \n encoded as a0\u00 (invalid JSON, engine
+%% 400). The clause must cons ONE element. Also pins quote/backslash escaping
+%% and a decode round-trip through the canonical encoder.
+json_ctrl() ->
+    Cases = [{<<"\n">>, <<"\"\\u000a\"">>},
+             {<<"a\nb">>, <<"\"a\\u000ab\"">>},
+             {<<"\t">>, <<"\"\\u0009\"">>},
+             {<<"\x1f">>, <<"\"\\u001f\"">>},
+             {<<"q\"z">>, <<"\"q\\\"z\"">>},
+             {<<"b\\s">>, <<"\"b\\\\s\"">>},
+             {<<"plain">>, <<"\"plain\"">>}],
+    Bad = [{In, Got} || {In, Want} <- Cases,
+                        Got <- [ehr_json:encode_canonical(In)],
+                        Got =/= Want],
+    case Bad of
+        [] ->
+            case ehr_json:decode(ehr_json:encode_canonical(#{<<"s">> => <<"x\ny\"z">>})) of
+                {ok, #{<<"s">> := <<"x\ny\"z">>}} -> ok;
+                Other -> {fail, "roundtrip: " ++ fmt(Other)}
+            end;
+        [{In, Got} | _] ->
+            {fail, "escape mismatch: " ++ fmt({In, Got})}
+    end.

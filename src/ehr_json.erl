@@ -46,7 +46,10 @@ jesc(<<>>, Acc) -> lists:reverse(Acc);
 jesc(<<34, Rest/binary>>, Acc) -> jesc(Rest, ["\\\"" | Acc]);
 jesc(<<92, Rest/binary>>, Acc) -> jesc(Rest, ["\\\\" | Acc]);
 jesc(<<C, Rest/binary>>, Acc) when C < 32 ->
-    jesc(Rest, ["\\u00", hexd(C bsr 4), hexd(C band 15) | Acc]);
+    %% single accumulator element: the final lists:reverse/1 reverses the
+    %% OUTER list only - consing the three pieces separately scrambled them
+    %% (measured 2026-12-31: \n encoded as a0\u00 -> invalid JSON -> engine 400)
+    jesc(Rest, [[<<"\\u00">>, hexd(C bsr 4), hexd(C band 15)] | Acc]);
 jesc(<<C, Rest/binary>>, Acc) -> jesc(Rest, [<<C>> | Acc]).
 
 hexd(N) when N < 10 -> $0 + N;
