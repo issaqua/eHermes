@@ -1,0 +1,122 @@
+{
+  "surface": "cron",
+  "items": [
+    {
+      "item_id": "EHCB-r1-CR-01",
+      "task_class": "cron",
+      "act_id": "act/cr/01",
+      "act_shape": "narrow-repeated",
+      "prompt": "Using the estate service map at business-process/ops/service-map/map.yaml (sha256 b22db383dba5af300c3987467dfaa2b80c35d110766e6fb2211d7b3b7a42331e): return the four jobs register ids as a sorted JSON array of strings.",
+      "oracle": {"source": {"path": "business-process/ops/service-map/map.yaml", "sha256": "b22db383dba5af300c3987467dfaa2b80c35d110766e6fb2211d7b3b7a42331e", "locator": "jobs register, four job rows"}, "value": ["job/job-engine-health-existing", "job/job-learning-loop-carrier", "job/job-map-drift-monitor", "job/job-map-regenerate"]},
+      "grader": {"type": "set_eq", "expected": ["job/job-engine-health-existing", "job/job-learning-loop-carrier", "job/job-map-drift-monitor", "job/job-map-regenerate"]}
+    },
+    {
+      "item_id": "EHCB-r1-CR-02",
+      "task_class": "cron",
+      "act_id": "act/cr/02",
+      "act_shape": "narrow-repeated",
+      "prompt": "Using the estate service map at business-process/ops/service-map/map.yaml (sha256 b22db383dba5af300c3987467dfaa2b80c35d110766e6fb2211d7b3b7a42331e): return the cadence string on the job/job-engine-health-existing row. Answer with the bare string only.",
+      "oracle": {"source": {"path": "business-process/ops/service-map/map.yaml", "sha256": "b22db383dba5af300c3987467dfaa2b80c35d110766e6fb2211d7b3b7a42331e", "locator": "jobs register, job/job-engine-health-existing row, cadence field"}, "value": "every 240m"},
+      "grader": {"type": "exact_match", "expected": "every 240m"}
+    },
+    {
+      "item_id": "EHCB-r1-CR-03",
+      "task_class": "cron",
+      "act_id": "act/cr/03",
+      "act_shape": "narrow-repeated",
+      "prompt": "Using the estate service map at business-process/ops/service-map/map.yaml (sha256 b22db383dba5af300c3987467dfaa2b80c35d110766e6fb2211d7b3b7a42331e): return the full cadence string on the job/job-learning-loop-carrier row, including the parenthetical. Answer with the bare string only.",
+      "oracle": {"source": {"path": "business-process/ops/service-map/map.yaml", "sha256": "b22db383dba5af300c3987467dfaa2b80c35d110766e6fb2211d7b3b7a42331e", "locator": "jobs register, job/job-learning-loop-carrier row, cadence field"}, "value": "Mon 09:00 (probe runs inside existing wake; carriage sentence in prompt, verified 828 chars)"},
+      "grader": {"type": "exact_match", "expected": "Mon 09:00 (probe runs inside existing wake; carriage sentence in prompt, verified 828 chars)"}
+    },
+    {
+      "item_id": "EHCB-r1-CR-04",
+      "task_class": "cron",
+      "act_id": "act/cr/04",
+      "act_shape": "narrow-repeated",
+      "prompt": "Using the estate service map at business-process/ops/service-map/map.yaml (sha256 b22db383dba5af300c3987467dfaa2b80c35d110766e6fb2211d7b3b7a42331e): return the status token on the job/job-map-regenerate row. Answer with the bare token only.",
+      "oracle": {"source": {"path": "business-process/ops/service-map/map.yaml", "sha256": "b22db383dba5af300c3987467dfaa2b80c35d110766e6fb2211d7b3b7a42331e", "locator": "jobs register, job/job-map-regenerate row, status field"}, "value": "proposed-not-registered"},
+      "grader": {"type": "exact_match", "expected": "proposed-not-registered"}
+    },
+    {
+      "item_id": "EHCB-r1-CR-05",
+      "task_class": "cron",
+      "act_id": "act/cr/05",
+      "act_shape": "narrow-repeated",
+      "prompt": "Using the estate service map at business-process/ops/service-map/map.yaml (sha256 b22db383dba5af300c3987467dfaa2b80c35d110766e6fb2211d7b3b7a42331e): return the cron job id named in the subject of the job/job-engine-health-existing row. Answer with the bare hex id only.",
+      "oracle": {"source": {"path": "business-process/ops/service-map/map.yaml", "sha256": "b22db383dba5af300c3987467dfaa2b80c35d110766e6fb2211d7b3b7a42331e", "locator": "jobs register, job/job-engine-health-existing row, subject field"}, "value": "32c77f439fab"},
+      "grader": {"type": "exact_match", "expected": "32c77f439fab"}
+    },
+    {
+      "item_id": "EHCB-r1-CR-06",
+      "task_class": "cron",
+      "act_id": "act/cr/06",
+      "act_shape": "narrow-repeated",
+      "prompt": "Using the estate service map at business-process/ops/service-map/map.yaml (sha256 b22db383dba5af300c3987467dfaa2b80c35d110766e6fb2211d7b3b7a42331e): return the cron job id named in the subject of the job/job-learning-loop-carrier row. Answer with the bare hex id only.",
+      "oracle": {"source": {"path": "business-process/ops/service-map/map.yaml", "sha256": "b22db383dba5af300c3987467dfaa2b80c35d110766e6fb2211d7b3b7a42331e", "locator": "jobs register, job/job-learning-loop-carrier row, subject field"}, "value": "e75e1af762eb"},
+      "grader": {"type": "exact_match", "expected": "e75e1af762eb"}
+    },
+    {
+      "item_id": "EHCB-r1-CR-07",
+      "task_class": "cron",
+      "act_id": "act/cr/07",
+      "act_shape": "narrow-repeated",
+      "prompt": "Using the estate service map at business-process/ops/service-map/map.yaml (sha256 b22db383dba5af300c3987467dfaa2b80c35d110766e6fb2211d7b3b7a42331e): return the monitor script filename named in the subject of the job/job-engine-health-existing row. Answer with the bare filename only.",
+      "oracle": {"source": {"path": "business-process/ops/service-map/map.yaml", "sha256": "b22db383dba5af300c3987467dfaa2b80c35d110766e6fb2211d7b3b7a42331e", "locator": "jobs register, job/job-engine-health-existing row, subject field"}, "value": "engine_health.py"},
+      "grader": {"type": "exact_match", "expected": "engine_health.py"}
+    },
+    {
+      "item_id": "EHCB-r1-CR-08",
+      "task_class": "cron",
+      "act_id": "act/cr/08",
+      "act_shape": "narrow-repeated",
+      "prompt": "Using the estate service map at business-process/ops/service-map/map.yaml (sha256 b22db383dba5af300c3987467dfaa2b80c35d110766e6fb2211d7b3b7a42331e): return the owner id on the job/job-learning-loop-carrier row. Answer with the bare owner id only.",
+      "oracle": {"source": {"path": "business-process/ops/service-map/map.yaml", "sha256": "b22db383dba5af300c3987467dfaa2b80c35d110766e6fb2211d7b3b7a42331e", "locator": "jobs register, job/job-learning-loop-carrier row, owner field"}, "value": "operations-manager@estate-infrastructure"},
+      "grader": {"type": "exact_match", "expected": "operations-manager@estate-infrastructure"}
+    },
+    {
+      "item_id": "EHCB-r1-CR-09",
+      "task_class": "cron",
+      "act_id": "act/cr/09",
+      "act_shape": "narrow-repeated",
+      "prompt": "Using the estate service map at business-process/ops/service-map/map.yaml (sha256 b22db383dba5af300c3987467dfaa2b80c35d110766e6fb2211d7b3b7a42331e): return the full cadence string on the job/job-map-drift-monitor row, including the parenthetical. Answer with the bare string only.",
+      "oracle": {"source": {"path": "business-process/ops/service-map/map.yaml", "sha256": "b22db383dba5af300c3987467dfaa2b80c35d110766e6fb2211d7b3b7a42331e", "locator": "jobs register, job/job-map-drift-monitor row, cadence field"}, "value": "every 6h (monitor_script gates the agent run on change)"},
+      "grader": {"type": "exact_match", "expected": "every 6h (monitor_script gates the agent run on change)"}
+    },
+    {
+      "item_id": "EHCB-r1-CR-10",
+      "task_class": "cron",
+      "act_id": "act/cr/10",
+      "act_shape": "narrow-repeated",
+      "prompt": "Using the estate service map at business-process/ops/service-map/map.yaml (sha256 b22db383dba5af300c3987467dfaa2b80c35d110766e6fb2211d7b3b7a42331e): return the number of rows in the jobs register as an integer.",
+      "oracle": {"source": {"path": "business-process/ops/service-map/map.yaml", "sha256": "b22db383dba5af300c3987467dfaa2b80c35d110766e6fb2211d7b3b7a42331e", "locator": "jobs register, row count"}, "value": 4},
+      "grader": {"type": "int_eq", "expected": 4}
+    },
+    {
+      "item_id": "EHCB-r1-CR-11",
+      "task_class": "cron",
+      "act_id": "act/cr/11",
+      "act_shape": "narrow-repeated",
+      "prompt": "Using the estate service map at business-process/ops/service-map/map.yaml (sha256 b22db383dba5af300c3987467dfaa2b80c35d110766e6fb2211d7b3b7a42331e): return the status token shared by the job/job-learning-loop-carrier and job/job-engine-health-existing rows. Answer with the bare token only.",
+      "oracle": {"source": {"path": "business-process/ops/service-map/map.yaml", "sha256": "b22db383dba5af300c3987467dfaa2b80c35d110766e6fb2211d7b3b7a42331e", "locator": "jobs register, status field on the two registered-live rows"}, "value": "registered-live"},
+      "grader": {"type": "exact_match", "expected": "registered-live"}
+    },
+    {
+      "item_id": "EHCB-r1-CR-12",
+      "task_class": "cron",
+      "act_id": "act/cr/12",
+      "act_shape": "novel-contested",
+      "prompt": "Using docs/AB-PROTOCOL-2026-12-31-r1.md (sha256 c982da6c17a265a0ecc7019fa3293aa75c1b4a2a529ff4c28a045dc951524323) section 6 surface 5 and the estate service map (sha256 b22db383dba5af300c3987467dfaa2b80c35d110766e6fb2211d7b3b7a42331e): in at most 120 words, explain which job rows the cron surface hint names and what the A-541 cron-pin mass reference means for the surface's measurement denominators.",
+      "oracle": {"source": {"path": "docs/AB-PROTOCOL-2026-12-31-r1.md", "sha256": "c982da6c17a265a0ecc7019fa3293aa75c1b4a2a529ff4c28a045dc951524323", "locator": "section 6 surface 5 hint"}, "value": null},
+      "grader": {"type": "semantic", "rubric": "Answer must (a) name job/job-learning-loop-carrier and job/job-engine-health-existing as the registered-live rows, (b) explain the A-541 cron-pin mass / basalt cron-pin denominators as the measured-usage base for the surface, (c) stay within 120 words.", "audit_label": "sampled-deliberation-tier"}
+    },
+    {
+      "item_id": "EHCB-r1-CR-13",
+      "task_class": "cron",
+      "act_id": "act/cr/13",
+      "act_shape": "novel-contested",
+      "prompt": "Using the estate service map at business-process/ops/service-map/map.yaml (sha256 b22db383dba5af300c3987467dfaa2b80c35d110766e6fb2211d7b3b7a42331e): in at most 120 words, describe what the weekly governance audit job (job/job-learning-loop-carrier) carries and how its carriage sentence is verified.",
+      "oracle": {"source": {"path": "business-process/ops/service-map/map.yaml", "sha256": "b22db383dba5af300c3987467dfaa2b80c35d110766e6fb2211d7b3b7a42331e", "locator": "jobs register, job/job-learning-loop-carrier row, subject + cadence fields"}, "value": null},
+      "grader": {"type": "semantic", "rubric": "Answer must (a) state it carries tests/learning_loop_probe.py inside the existing weekly wake, (b) state the carriage sentence is in the prompt and verified at 828 chars, (c) stay within 120 words.", "audit_label": "sampled-deliberation-tier"}
+    }
+  ]
+}

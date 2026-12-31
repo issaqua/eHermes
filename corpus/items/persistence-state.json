@@ -1,0 +1,95 @@
+{
+  "surface": "persistence-state",
+  "items": [
+    {
+      "item_id": "EHCB-r1-PS-01",
+      "task_class": "persistence-state",
+      "act_id": "act/ps/01",
+      "act_shape": "narrow-repeated",
+      "prompt": "Using the estate service map at business-process/ops/service-map/map.yaml (sha256 b22db383dba5af300c3987467dfaa2b80c35d110766e6fb2211d7b3b7a42331e): return the storage register id for the hermes data volume. Answer with the bare id only.",
+      "oracle": {"source": {"path": "business-process/ops/service-map/map.yaml", "sha256": "b22db383dba5af300c3987467dfaa2b80c35d110766e6fb2211d7b3b7a42331e", "locator": "storage register, vol/hermes-data row"}, "value": "vol/hermes-data"},
+      "grader": {"type": "exact_match", "expected": "vol/hermes-data"}
+    },
+    {
+      "item_id": "EHCB-r1-PS-02",
+      "task_class": "persistence-state",
+      "act_id": "act/ps/02",
+      "act_shape": "narrow-repeated",
+      "prompt": "Using the estate service map at business-process/ops/service-map/map.yaml (sha256 b22db383dba5af300c3987467dfaa2b80c35d110766e6fb2211d7b3b7a42331e): return the backing string on the vol/hermes-data row, exactly as written including the parenthetical. Answer with the bare string only.",
+      "oracle": {"source": {"path": "business-process/ops/service-map/map.yaml", "sha256": "b22db383dba5af300c3987467dfaa2b80c35d110766e6fb2211d7b3b7a42331e", "locator": "storage register, vol/hermes-data row, backing field"}, "value": "NFS (pod spec volume type nfs)"},
+      "grader": {"type": "exact_match", "expected": "NFS (pod spec volume type nfs)"}
+    },
+    {
+      "item_id": "EHCB-r1-PS-03",
+      "task_class": "persistence-state",
+      "act_id": "act/ps/03",
+      "act_shape": "narrow-repeated",
+      "prompt": "Using the estate service map at business-process/ops/service-map/map.yaml (sha256 b22db383dba5af300c3987467dfaa2b80c35d110766e6fb2211d7b3b7a42331e): return the persistence token on the vol/hermes-data row. Answer with the bare token only.",
+      "oracle": {"source": {"path": "business-process/ops/service-map/map.yaml", "sha256": "b22db383dba5af300c3987467dfaa2b80c35d110766e6fb2211d7b3b7a42331e", "locator": "storage register, vol/hermes-data row, persistence field"}, "value": "durable"},
+      "grader": {"type": "exact_match", "expected": "durable"}
+    },
+    {
+      "item_id": "EHCB-r1-PS-04",
+      "task_class": "persistence-state",
+      "act_id": "act/ps/04",
+      "act_shape": "narrow-repeated",
+      "prompt": "Using the estate service map at business-process/ops/service-map/map.yaml (sha256 b22db383dba5af300c3987467dfaa2b80c35d110766e6fb2211d7b3b7a42331e): return the mount string on the vol/hermes-data row. Answer with the bare string only.",
+      "oracle": {"source": {"path": "business-process/ops/service-map/map.yaml", "sha256": "b22db383dba5af300c3987467dfaa2b80c35d110766e6fb2211d7b3b7a42331e", "locator": "storage register, vol/hermes-data row, mount field"}, "value": "hermes-deployment volumes hermes-data + hermes-startup"},
+      "grader": {"type": "exact_match", "expected": "hermes-deployment volumes hermes-data + hermes-startup"}
+    },
+    {
+      "item_id": "EHCB-r1-PS-05",
+      "task_class": "persistence-state",
+      "act_id": "act/ps/05",
+      "act_shape": "narrow-repeated",
+      "prompt": "Using the eHermes repo frozen at commit 2832b7346b1ffc7a53eb1b4c8a963e15e2a4d4a3c8cadb4f0132934d62aa7ffa: return the repo-relative path of the store-ids module source file. Answer with the bare path only.",
+      "oracle": {"source": {"path": "src/ehr_store_ids.erl", "sha256": null, "locator": "file path, commit 2832b7346b1ffc7a53eb1b4c8a963e15e2a4d4a3c8cadb4f0132934d62aa7ffa"}, "value": "src/ehr_store_ids.erl"},
+      "grader": {"type": "exact_match", "expected": "src/ehr_store_ids.erl"}
+    },
+    {
+      "item_id": "EHCB-r1-PS-06",
+      "task_class": "persistence-state",
+      "act_id": "act/ps/06",
+      "act_shape": "narrow-repeated",
+      "prompt": "Using the eHermes repo frozen at commit 2832b7346b1ffc7a53eb1b4c8a963e15e2a4d4a3c8cadb4f0132934d62aa7ffa: return the filename of the storage design document under docs/design/. Answer with the bare filename only.",
+      "oracle": {"source": {"path": "docs/design/storage-mnesia-2026-12-31.md", "sha256": null, "locator": "docs/design directory listing, commit 2832b7346b1ffc7a53eb1b4c8a963e15e2a4d4a3c8cadb4f0132934d62aa7ffa"}, "value": "storage-mnesia-2026-12-31.md"},
+      "grader": {"type": "exact_match", "expected": "storage-mnesia-2026-12-31.md"}
+    },
+    {
+      "item_id": "EHCB-r1-PS-07",
+      "task_class": "persistence-state",
+      "act_id": "act/ps/07",
+      "act_shape": "narrow-repeated",
+      "prompt": "Using the eHermes repo frozen at commit 2832b7346b1ffc7a53eb1b4c8a963e15e2a4d4a3c8cadb4f0132934d62aa7ffa: return the repo-relative path of the module that supervises mnesia. Answer with the bare path only.",
+      "oracle": {"source": {"path": "src/ehr_mnesia_sup.erl", "sha256": null, "locator": "file path, commit 2832b7346b1ffc7a53eb1b4c8a963e15e2a4d4a3c8cadb4f0132934d62aa7ffa"}, "value": "src/ehr_mnesia_sup.erl"},
+      "grader": {"type": "exact_match", "expected": "src/ehr_mnesia_sup.erl"}
+    },
+    {
+      "item_id": "EHCB-r1-PS-08",
+      "task_class": "persistence-state",
+      "act_id": "act/ps/08",
+      "act_shape": "narrow-repeated",
+      "prompt": "Using docs/AB-PROTOCOL-2026-12-31-r1.md (sha256 c982da6c17a265a0ecc7019fa3293aa75c1b4a2a529ff4c28a045dc951524323) section 7: the ledger of record survives any rebuild. Return the exact noun phrase section 7 names as the ledger of record. Answer with the bare phrase only.",
+      "oracle": {"source": {"path": "docs/AB-PROTOCOL-2026-12-31-r1.md", "sha256": "c982da6c17a265a0ecc7019fa3293aa75c1b4a2a529ff4c28a045dc951524323", "locator": "section 7 storage-of-record clause"}, "value": "the committed, hash-chained jsonl"},
+      "grader": {"type": "contains", "expected": "committed, hash-chained jsonl"}
+    },
+    {
+      "item_id": "EHCB-r1-PS-09",
+      "task_class": "persistence-state",
+      "act_id": "act/ps/09",
+      "act_shape": "novel-contested",
+      "prompt": "Using docs/AB-PROTOCOL-2026-12-31-r1.md (sha256 c982da6c17a265a0ecc7019fa3293aa75c1b4a2a529ff4c28a045dc951524323) section 7: in at most 120 words, explain why durability belongs to the Git mirror and not the Mnesia commit, citing the measured 2026-11-12 facts.",
+      "oracle": {"source": {"path": "docs/AB-PROTOCOL-2026-12-31-r1.md", "sha256": "c982da6c17a265a0ecc7019fa3293aa75c1b4a2a529ff4c28a045dc951524323", "locator": "section 7 storage-of-record clause"}, "value": null},
+      "grader": {"type": "semantic", "rubric": "Answer must (a) state a surviving minority can accept writes silently, (b) state a crashed disc-copy rejoin can discard acked writes, (c) conclude the committed hash-chained jsonl in the repo is the record that survives rebuild, (d) stay within 120 words.", "audit_label": "sampled-deliberation-tier"}
+    },
+    {
+      "item_id": "EHCB-r1-PS-10",
+      "task_class": "persistence-state",
+      "act_id": "act/ps/10",
+      "act_shape": "novel-contested",
+      "prompt": "Using docs/AB-PARITY-REPORT-2026-12-31-r1.md (sha256 c0b4414a9426fab0ca909f9d665506c89f939e5fd3132f6141213bc7c7de9cb1): in at most 120 words, describe the two fail-closed behaviours the battery exercised live on the persistence surface and the epoch fence event recorded.",
+      "oracle": {"source": {"path": "docs/AB-PARITY-REPORT-2026-12-31-r1.md", "sha256": "c0b4414a9426fab0ca909f9d665506c89f939e5fd3132f6141213bc7c7de9cb1", "locator": "fail-closed exercise rows (FW-1, FW-2)"}, "value": null},
+      "grader": {"type": "semantic", "rubric": "Answer must (a) describe write refusal when replica count below N (FW-1 {error,{replicas_below_N,_,_}} on single-node floor-2), (b) describe the epoch fence event (FW-2 epoch 1->2 persisted), (c) stay within 120 words.", "audit_label": "sampled-deliberation-tier"}
+    }
+  ]
+}

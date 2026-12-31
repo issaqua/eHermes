@@ -1,0 +1,95 @@
+{
+  "surface": "gateway",
+  "items": [
+    {
+      "item_id": "EHCB-r1-GW-01",
+      "task_class": "gateway",
+      "act_id": "act/gw/01",
+      "act_shape": "narrow-repeated",
+      "prompt": "Using the estate service map at business-process/ops/service-map/map.yaml (sha256 b22db383dba5af300c3987467dfaa2b80c35d110766e6fb2211d7b3b7a42331e, hermes_agent repo): return the endpoint register id for the hermes ingress on port 8642. Answer with the bare id only.",
+      "oracle": {"source": {"path": "business-process/ops/service-map/map.yaml", "sha256": "b22db383dba5af300c3987467dfaa2b80c35d110766e6fb2211d7b3b7a42331e", "locator": "endpoints register, ep/hermes.int:8642 row"}, "value": "ep/hermes.int:8642"},
+      "grader": {"type": "exact_match", "expected": "ep/hermes.int:8642"}
+    },
+    {
+      "item_id": "EHCB-r1-GW-02",
+      "task_class": "gateway",
+      "act_id": "act/gw/02",
+      "act_shape": "narrow-repeated",
+      "prompt": "Using the estate service map at business-process/ops/service-map/map.yaml (sha256 b22db383dba5af300c3987467dfaa2b80c35d110766e6fb2211d7b3b7a42331e): return the criticality recorded on the ep/hermes.int:8642 row. Answer with the bare token only.",
+      "oracle": {"source": {"path": "business-process/ops/service-map/map.yaml", "sha256": "b22db383dba5af300c3987467dfaa2b80c35d110766e6fb2211d7b3b7a42331e", "locator": "endpoints register, ep/hermes.int:8642 row, criticality field"}, "value": "critical"},
+      "grader": {"type": "exact_match", "expected": "critical"}
+    },
+    {
+      "item_id": "EHCB-r1-GW-03",
+      "task_class": "gateway",
+      "act_id": "act/gw/03",
+      "act_shape": "narrow-repeated",
+      "prompt": "Using the estate service map at business-process/ops/service-map/map.yaml (sha256 b22db383dba5af300c3987467dfaa2b80c35d110766e6fb2211d7b3b7a42331e): return the probe recorded on the ep/hermes.int:8642 row. Answer with the bare probe string only.",
+      "oracle": {"source": {"path": "business-process/ops/service-map/map.yaml", "sha256": "b22db383dba5af300c3987467dfaa2b80c35d110766e6fb2211d7b3b7a42331e", "locator": "endpoints register, ep/hermes.int:8642 row, probe field"}, "value": "GET /health"},
+      "grader": {"type": "exact_match", "expected": "GET /health"}
+    },
+    {
+      "item_id": "EHCB-r1-GW-04",
+      "task_class": "gateway",
+      "act_id": "act/gw/04",
+      "act_shape": "narrow-repeated",
+      "prompt": "Using the estate service map at business-process/ops/service-map/map.yaml (sha256 b22db383dba5af300c3987467dfaa2b80c35d110766e6fb2211d7b3b7a42331e): return the result recorded for the probe on the ep/hermes.int:8642 row. Answer with the bare value only.",
+      "oracle": {"source": {"path": "business-process/ops/service-map/map.yaml", "sha256": "b22db383dba5af300c3987467dfaa2b80c35d110766e6fb2211d7b3b7a42331e", "locator": "endpoints register, ep/hermes.int:8642 row, result field"}, "value": "200"},
+      "grader": {"type": "exact_match", "expected": "200"}
+    },
+    {
+      "item_id": "EHCB-r1-GW-05",
+      "task_class": "gateway",
+      "act_id": "act/gw/05",
+      "act_shape": "narrow-repeated",
+      "prompt": "Using the estate service map at business-process/ops/service-map/map.yaml (sha256 b22db383dba5af300c3987467dfaa2b80c35d110766e6fb2211d7b3b7a42331e): return the endpoint register id for the in-pod decision router on port 18434. Answer with the bare id only.",
+      "oracle": {"source": {"path": "business-process/ops/service-map/map.yaml", "sha256": "b22db383dba5af300c3987467dfaa2b80c35d110766e6fb2211d7b3b7a42331e", "locator": "endpoints register, ep/router.inpod:18434 row"}, "value": "ep/router.inpod:18434"},
+      "grader": {"type": "exact_match", "expected": "ep/router.inpod:18434"}
+    },
+    {
+      "item_id": "EHCB-r1-GW-06",
+      "task_class": "gateway",
+      "act_id": "act/gw/06",
+      "act_shape": "narrow-repeated",
+      "prompt": "Using the estate service map at business-process/ops/service-map/map.yaml (sha256 b22db383dba5af300c3987467dfaa2b80c35d110766e6fb2211d7b3b7a42331e): return the workload register id named in the workload field of the ep/hermes.int:8642 row. Answer with the bare id only.",
+      "oracle": {"source": {"path": "business-process/ops/service-map/map.yaml", "sha256": "b22db383dba5af300c3987467dfaa2b80c35d110766e6fb2211d7b3b7a42331e", "locator": "endpoints register, ep/hermes.int:8642 row, workload field"}, "value": "wl/int/hermes"},
+      "grader": {"type": "exact_match", "expected": "wl/int/hermes"}
+    },
+    {
+      "item_id": "EHCB-r1-GW-07",
+      "task_class": "gateway",
+      "act_id": "act/gw/07",
+      "act_shape": "narrow-repeated",
+      "prompt": "Using the estate service map at business-process/ops/service-map/map.yaml (sha256 b22db383dba5af300c3987467dfaa2b80c35d110766e6fb2211d7b3b7a42331e): the protocol section 6 gateway hint names the traefik ingress workload. Return that workload register id. Answer with the bare id only.",
+      "oracle": {"source": {"path": "business-process/ops/service-map/map.yaml", "sha256": "b22db383dba5af300c3987467dfaa2b80c35d110766e6fb2211d7b3b7a42331e", "locator": "workloads register, wl/int/traefik-int row"}, "value": "wl/int/traefik-int"},
+      "grader": {"type": "exact_match", "expected": "wl/int/traefik-int"}
+    },
+    {
+      "item_id": "EHCB-r1-GW-08",
+      "task_class": "gateway",
+      "act_id": "act/gw/08",
+      "act_shape": "narrow-repeated",
+      "prompt": "Using the estate service map at business-process/ops/service-map/map.yaml (sha256 b22db383dba5af300c3987467dfaa2b80c35d110766e6fb2211d7b3b7a42331e): return the url string recorded on the ep/router.inpod:18434 row, exactly as written including the parenthetical. Answer with the bare string only.",
+      "oracle": {"source": {"path": "business-process/ops/service-map/map.yaml", "sha256": "b22db383dba5af300c3987467dfaa2b80c35d110766e6fb2211d7b3b7a42331e", "locator": "endpoints register, ep/router.inpod:18434 row, url field"}, "value": "http://127.0.0.1:18434 (inside wl/int/hermes only)"},
+      "grader": {"type": "exact_match", "expected": "http://127.0.0.1:18434 (inside wl/int/hermes only)"}
+    },
+    {
+      "item_id": "EHCB-r1-GW-09",
+      "task_class": "gateway",
+      "act_id": "act/gw/09",
+      "act_shape": "novel-contested",
+      "prompt": "Using the estate service map at business-process/ops/service-map/map.yaml (sha256 b22db383dba5af300c3987467dfaa2b80c35d110766e6fb2211d7b3b7a42331e): in at most 120 words, explain why ep/router.inpod:18434 is cluster-unreachable and what that implies for how its probes must run.",
+      "oracle": {"source": {"path": "business-process/ops/service-map/map.yaml", "sha256": "b22db383dba5af300c3987467dfaa2b80c35d110766e6fb2211d7b3b7a42331e", "locator": "ep/router.inpod:18434 row, url + note fields"}, "value": null},
+      "grader": {"type": "semantic", "rubric": "Answer must (a) state the endpoint is loopback-only (127.0.0.1, inside wl/int/hermes), (b) state probes must kubectl exec into the workload (or run in-pod), (c) stay within 120 words.", "audit_label": "sampled-deliberation-tier"}
+    },
+    {
+      "item_id": "EHCB-r1-GW-10",
+      "task_class": "gateway",
+      "act_id": "act/gw/10",
+      "act_shape": "novel-contested",
+      "prompt": "Using docs/AB-PROTOCOL-2026-12-31-r1.md (sha256 c982da6c17a265a0ecc7019fa3293aa75c1b4a2a529ff4c28a045dc951524323) and the estate service map (sha256 b22db383dba5af300c3987467dfaa2b80c35d110766e6fb2211d7b3b7a42331e): in at most 120 words, explain what the gateway surface covers in the parity scope and which principal ruling named it.",
+      "oracle": {"source": {"path": "docs/AB-PROTOCOL-2026-12-31-r1.md", "sha256": "c982da6c17a265a0ecc7019fa3293aa75c1b4a2a529ff4c28a045dc951524323", "locator": "section 1 parity-scope ruling; section 6 surface 2"}, "value": null},
+      "grader": {"type": "semantic", "rubric": "Answer must (a) describe gateway as ingress + routing, (b) attribute the naming to the principal's 2026-12-31 parity-scope ruling ('We want gateway, channels tools cron and kanban' / 'Everything we are using today'), (c) stay within 120 words.", "audit_label": "sampled-deliberation-tier"}
+    }
+  ]
+}

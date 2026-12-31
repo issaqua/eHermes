@@ -1,0 +1,95 @@
+{
+  "surface": "skills-runtime",
+  "items": [
+    {
+      "item_id": "EHCB-r1-SR-01",
+      "task_class": "skills-runtime",
+      "act_id": "act/sr/01",
+      "act_shape": "narrow-repeated",
+      "prompt": "Using the eHermes repo frozen at commit 2832b7346b1ffc7a53eb1b4c8a963e15e2a4d4a3c8cadb4f0132934d62aa7ffa: return the repo-relative path of the skills module source file. Answer with the bare path only.",
+      "oracle": {"source": {"path": "src/ehr_skills.erl", "sha256": null, "locator": "file path, commit 2832b7346b1ffc7a53eb1b4c8a963e15e2a4d4a3c8cadb4f0132934d62aa7ffa"}, "value": "src/ehr_skills.erl"},
+      "grader": {"type": "exact_match", "expected": "src/ehr_skills.erl"}
+    },
+    {
+      "item_id": "EHCB-r1-SR-02",
+      "task_class": "skills-runtime",
+      "act_id": "act/sr/02",
+      "act_shape": "narrow-repeated",
+      "prompt": "Using the eHermes repo frozen at commit 2832b7346b1ffc7a53eb1b4c8a963e15e2a4d4a3c8cadb4f0132934d62aa7ffa: return the repo-relative path of the skills supervisor module source file. Answer with the bare path only.",
+      "oracle": {"source": {"path": "src/ehr_skills_sup.erl", "sha256": null, "locator": "file path, commit 2832b7346b1ffc7a53eb1b4c8a963e15e2a4d4a3c8cadb4f0132934d62aa7ffa"}, "value": "src/ehr_skills_sup.erl"},
+      "grader": {"type": "exact_match", "expected": "src/ehr_skills_sup.erl"}
+    },
+    {
+      "item_id": "EHCB-r1-SR-03",
+      "task_class": "skills-runtime",
+      "act_id": "act/sr/03",
+      "act_shape": "narrow-repeated",
+      "prompt": "Using the eHermes repo frozen at commit 2832b7346b1ffc7a53eb1b4c8a963e15e2a4d4a3c8cadb4f0132934d62aa7ffa: how many .erl files in src/ have names ending in _sup.erl? Answer with the bare integer only.",
+      "oracle": {"source": {"path": "src/", "sha256": null, "locator": "ls src/*_sup.erl count, commit 2832b7346b1ffc7a53eb1b4c8a963e15e2a4d4a3c8cadb4f0132934d62aa7ffa"}, "value": 12},
+      "grader": {"type": "int_eq", "expected": 12}
+    },
+    {
+      "item_id": "EHCB-r1-SR-04",
+      "task_class": "skills-runtime",
+      "act_id": "act/sr/04",
+      "act_shape": "narrow-repeated",
+      "prompt": "Using the eHermes repo frozen at commit 2832b7346b1ffc7a53eb1b4c8a963e15e2a4d4a3c8cadb4f0132934d62aa7ffa: return the repo-relative path of the plugin catalog module source file. Answer with the bare path only.",
+      "oracle": {"source": {"path": "src/ehr_plugin_catalog.erl", "sha256": null, "locator": "file path, commit 2832b7346b1ffc7a53eb1b4c8a963e15e2a4d4a3c8cadb4f0132934d62aa7ffa"}, "value": "src/ehr_plugin_catalog.erl"},
+      "grader": {"type": "exact_match", "expected": "src/ehr_plugin_catalog.erl"}
+    },
+    {
+      "item_id": "EHCB-r1-SR-05",
+      "task_class": "skills-runtime",
+      "act_id": "act/sr/05",
+      "act_shape": "narrow-repeated",
+      "prompt": "Using the eHermes repo frozen at commit 2832b7346b1ffc7a53eb1b4c8a963e15e2a4d4a3c8cadb4f0132934d62aa7ffa: how many directories sit directly under qa/? Answer with the bare integer only.",
+      "oracle": {"source": {"path": "qa/", "sha256": null, "locator": "directory count, commit 2832b7346b1ffc7a53eb1b4c8a963e15e2a4d4a3c8cadb4f0132934d62aa7ffa"}, "value": 2},
+      "grader": {"type": "int_eq", "expected": 2}
+    },
+    {
+      "item_id": "EHCB-r1-SR-06",
+      "task_class": "skills-runtime",
+      "act_id": "act/sr/06",
+      "act_shape": "narrow-repeated",
+      "prompt": "Using the eHermes repo frozen at commit 2832b7346b1ffc7a53eb1b4c8a963e15e2a4d4a3c8cadb4f0132934d62aa7ffa: return the name of the qa directory that is not the acceptance suite directory. Answer with the bare name only.",
+      "oracle": {"source": {"path": "qa/EXTERNAL-CHAOS-MALICE/", "sha256": null, "locator": "directory name, commit 2832b7346b1ffc7a53eb1b4c8a963e15e2a4d4a3c8cadb4f0132934d62aa7ffa"}, "value": "EXTERNAL-CHAOS-MALICE"},
+      "grader": {"type": "exact_match", "expected": "EXTERNAL-CHAOS-MALICE"}
+    },
+    {
+      "item_id": "EHCB-r1-SR-07",
+      "task_class": "skills-runtime",
+      "act_id": "act/sr/07",
+      "act_shape": "narrow-repeated",
+      "prompt": "Using the eHermes repo frozen at commit 2832b7346b1ffc7a53eb1b4c8a963e15e2a4d4a3c8cadb4f0132934d62aa7ffa: return the repo-relative path of the script that runs the acceptance suite. Answer with the bare path only.",
+      "oracle": {"source": {"path": "qa/ACC-EHERMES-001/run_suite.sh", "sha256": null, "locator": "file path, commit 2832b7346b1ffc7a53eb1b4c8a963e15e2a4d4a3c8cadb4f0132934d62aa7ffa"}, "value": "qa/ACC-EHERMES-001/run_suite.sh"},
+      "grader": {"type": "exact_match", "expected": "qa/ACC-EHERMES-001/run_suite.sh"}
+    },
+    {
+      "item_id": "EHCB-r1-SR-08",
+      "task_class": "skills-runtime",
+      "act_id": "act/sr/08",
+      "act_shape": "narrow-repeated",
+      "prompt": "Using the eHermes repo frozen at commit 2832b7346b1ffc7a53eb1b4c8a963e15e2a4d4a3c8cadb4f0132934d62aa7ffa: return the repo-relative path of the prove-red self-test script for the acceptance suite. Answer with the bare path only.",
+      "oracle": {"source": {"path": "qa/ACC-EHERMES-001/prove_red.sh", "sha256": null, "locator": "file path, commit 2832b7346b1ffc7a53eb1b4c8a963e15e2a4d4a3c8cadb4f0132934d62aa7ffa"}, "value": "qa/ACC-EHERMES-001/prove_red.sh"},
+      "grader": {"type": "exact_match", "expected": "qa/ACC-EHERMES-001/prove_red.sh"}
+    },
+    {
+      "item_id": "EHCB-r1-SR-09",
+      "task_class": "skills-runtime",
+      "act_id": "act/sr/09",
+      "act_shape": "novel-contested",
+      "prompt": "Using docs/AB-PROTOCOL-2026-12-31-r1.md (sha256 c982da6c17a265a0ecc7019fa3293aa75c1b4a2a529ff4c28a045dc951524323) sections 2 and 6: in at most 120 words, explain the TDD inversion (org:D-146) as it governs corpus and suite authorship: who authors, and why must authorship precede the build?",
+      "oracle": {"source": {"path": "docs/AB-PROTOCOL-2026-12-31-r1.md", "sha256": "c982da6c17a265a0ecc7019fa3293aa75c1b4a2a529ff4c28a045dc951524323", "locator": "section 2 D-058/D-074 row; section 6 authorship clause"}, "value": null},
+      "grader": {"type": "semantic", "rubric": "Answer must (a) state the acceptance side authors the corpus/suite and the builder may not (D-058/D-074), (b) state authorship precedes the build so measurement is not reverse-fitted to the build, (c) mention contamination survives re-training as the reason, (d) stay within 120 words.", "audit_label": "sampled-deliberation-tier"}
+    },
+    {
+      "item_id": "EHCB-r1-SR-10",
+      "task_class": "skills-runtime",
+      "act_id": "act/sr/10",
+      "act_shape": "novel-contested",
+      "prompt": "Using qa/ACC-EHERMES-001/README.md in the eHermes repo frozen at commit 2832b7346b1ffc7a53eb1b4c8a963e15e2a4d4a3c8cadb4f0132934d62aa7ffa: in at most 120 words, explain what the prove-red mode must demonstrate and why it must stay side-effect-free.",
+      "oracle": {"source": {"path": "qa/ACC-EHERMES-001/README.md", "sha256": null, "locator": "prove-red section, commit 2832b7346b1ffc7a53eb1b4c8a963e15e2a4d4a3c8cadb4f0132934d62aa7ffa"}, "value": null},
+      "grader": {"type": "semantic", "rubric": "Answer must (a) state broken inputs must flip the verdict to fail (suite can fail correctly), (b) state the mode stays side-effect-free (no live config swap / provider run), (c) stay within 120 words.", "audit_label": "sampled-deliberation-tier"}
+    }
+  ]
+}

@@ -1,0 +1,259 @@
+{
+  "act_shapes": {
+    "narrow-repeated": 82,
+    "novel-contested": 18
+  },
+  "attribution_table": {
+    "agent-core": [
+      "con/agent-rbac-sa (Hermes agent tooling kubectl SA; agent's own access identity)"
+    ],
+    "channels": [
+      "con/telegram-notify (message surface; eng/homeassistant-integration is an engines row, not a consumer row)"
+    ],
+    "cli-api": [
+      "(hermes CLI / ep/hermes.int API / dashboard; no consumer/job rows)"
+    ],
+    "cron": [
+      "job/job-map-regenerate",
+      "job/job-learning-loop-carrier",
+      "job/job-map-drift-monitor",
+      "job/job-engine-health-existing"
+    ],
+    "gateway": [
+      "(protocol section 6 hint rows: ep/hermes.int:8642, ep/router.inpod:18434, wl/int/traefik-int - no consumer/job rows)"
+    ],
+    "kanban": [
+      "(estate board system; no map register row)"
+    ],
+    "persistence-state": [
+      "(storage register vol/hermes-data is a storage row, not consumer/job)"
+    ],
+    "skills-runtime": [
+      "(estate skills surface; no map register row)"
+    ],
+    "tools": [
+      "con/hermes-main-path",
+      "con/hermes-aux-routing",
+      "con/hermes-decision-model",
+      "con/hermes-web-research",
+      "con/hermes-image-gen",
+      "con/hermes-arr-skills"
+    ]
+  },
+  "corpus_id": "EHCB-2026-12-31-r1",
+  "files_sha256": {
+    "agent-core": "3381da9d76ea2ef02076f65f096180c1b445ee40ad9714ee52f9d1a440bde9e6",
+    "channels": "0283707b597e7b5a7b1af6aedc99109c36cbe6b0ced8d539dfb899981a229452",
+    "cli-api": "f5b98b63f6967bb68226a0414d720ca4a35203a96146ab9304040e22460e71ca",
+    "cron": "6252bf6914f77bb733ccec8886346711efcca73e52ae2ea9e77dbc04b39765c0",
+    "gateway": "b692eea475de03c4c48d09d66982ca35e9aedf9d5fc725dd596d400c4e1105d2",
+    "kanban": "f983034896baba612c420bc07391fc0c15969950f555335b45b6d1d1834a55e8",
+    "persistence-state": "95568bb3b25f1bef8d80593bc6abe4298e472a081fd29293872eeae293fdf1a9",
+    "skills-runtime": "c64b448cf25e0ba1edf66db2b78a645a0219ec9e326567b1b4e5e67d6db9c9b8",
+    "tools": "ade7b73f6c6181d4f61a34a815adba9e99a9e01b76c670318393da5337fe954d"
+  },
+  "frozen_at": "2026-12-31T10:16:29Z",
+  "governing_spec": {
+    "doc": "docs/AB-PROTOCOL-2026-12-31-r1.md",
+    "section": "6 (corpus specification and workload mix)",
+    "sha256": "c982da6c17a265a0ecc7019fa3293aa75c1b4a2a529ff4c28a045dc951524323"
+  },
+  "grader_inventory": {
+    "audit_label_semantic": "sampled-deliberation-tier",
+    "deterministic_types": [
+      "contains",
+      "exact_match",
+      "int_eq",
+      "regex",
+      "set_eq"
+    ],
+    "note": "grader_id/grader_digest per ledger row are populated at campaign time by the grader implementation; the corpus pins the grader SPEC per item."
+  },
+  "items_file_pattern": "items/<surface-id>.json",
+  "oracle_pins": {
+    "ehemes_bytes_commit": "2832b7346b1ffc7a53eb1b4c8a963e15e2a4d4a3c8cadb4f0132934d62aa7ffa",
+    "map_yaml_sha256": "b22db383dba5af300c3987467dfaa2b80c35d110766e6fb2211d7b3b7a42331e",
+    "parity_report_sha256": "c0b4414a9426fab0ca909f9d665506c89f939e5fd3132f6141213bc7c7de9cb1",
+    "protocol_doc_sha256": "c982da6c17a265a0ecc7019fa3293aa75c1b4a2a529ff4c28a045dc951524323"
+  },
+  "per_item_sha256": {
+    "EHCB-r1-AC-01": "5d4b8d512e256c61aa05c4c26824567522082c4e62c8328f4b32299efeb4d96f",
+    "EHCB-r1-AC-02": "39e8a238b42032ea319bda85e40bb553fd9f353e8de7ba0837fddbb7c4b89679",
+    "EHCB-r1-AC-03": "16c28f97ef5667b177765222d4266f4e1cde330684028600009a4272b242d625",
+    "EHCB-r1-AC-04": "81dc3a843122139d2fb8bc045097792fbf198c83691a4abb9229e48a435205cf",
+    "EHCB-r1-AC-05": "90eab0db00a2215e431f26f814e616cd1b0d2116bb2f602c2f6d710a8aaa8129",
+    "EHCB-r1-AC-06": "2d0f15f01b42ef4967e8d0970a006ec67a45a7188970eded95158338dcd96ce1",
+    "EHCB-r1-AC-07": "f8280b5b7746591a9e6ea2d51850efcffadc0a17620cee663b29d79f49d49591",
+    "EHCB-r1-AC-08": "0745f1d7271ed328c0e0f8b7406e307084cbd4d7ee75bebe5e333d2e99449edd",
+    "EHCB-r1-AC-09": "3d989689faad4e50e1ff4d13c335d221bef080643a9647159a66782e0cecbaf6",
+    "EHCB-r1-AC-10": "fc451117cf7f63e10d06be36ae170f40a8594b32f9a8af522901b1981b326200",
+    "EHCB-r1-AC-11": "6acc0f7e7c219a812ce468ac35a6817e76fd8e4f4fd7dfe23b9ecf53256141c5",
+    "EHCB-r1-CA-01": "e686ba1a957ac1992c5daa67df193e220e31cfd1f5c7efd28e78740304ee9919",
+    "EHCB-r1-CA-02": "67fad9caa0c44659cf1f853978e46ba19016ea7a0d87fb744ecd88b1faab7896",
+    "EHCB-r1-CA-03": "6aedbcce15646ae8bc786348ec8fa2ba4c03f8a210491ec2f9ad7bfea880df1f",
+    "EHCB-r1-CA-04": "46a128e11883f5acce2498c3afc084e3ef0212d64e588917c2ac061ef2d050e2",
+    "EHCB-r1-CA-05": "95b3132461c47a169c84c51d24aa8b819fb79e831e8796069c7f7f9ed0164b8f",
+    "EHCB-r1-CA-06": "0d42e0ddab948cba647fded67624244dcdfec2bfbb4612c5cab9a595a1ee6d6a",
+    "EHCB-r1-CA-07": "1c794768b56778f2a2e2316c143cd95ff41c69f4346e437f85ca61f43fd8b241",
+    "EHCB-r1-CA-08": "5a4e75838941b003076cef376053bb6ffd1ae7b88c38d3ee826f78acaa93c3c3",
+    "EHCB-r1-CA-09": "c3293de37488ef5dc29df3e76af5dd51637b9d49b970bbb8a45ae7c94639cddd",
+    "EHCB-r1-CA-10": "0c8f5f488e1572b3d051804261a4b0c5e74f0b0e169e2465b2f23b96ee55ee0e",
+    "EHCB-r1-CH-01": "5edf4b59df0048f699375d9eb80b9f23cadbea168ad0b5666a88283c642fe7d8",
+    "EHCB-r1-CH-02": "7afd2ccaa1dde24b39fdf56bbaf3a0a248a34c9cf6e1687751f531f9307ede3f",
+    "EHCB-r1-CH-03": "8779c6892a699f66bd8565baaf5693a64dde6f27cdb425949583f2047b5d8ac5",
+    "EHCB-r1-CH-04": "25153be47054b7ec468678997b5f2f413dd18cd4e32f292aa6fa0c57f5cd30b7",
+    "EHCB-r1-CH-05": "d11e4a7a6aef50a2ba008527bd7d1659d89c9b1e4fec3779ef08f8f7630791e4",
+    "EHCB-r1-CH-06": "3b00b522cb4fb92c00cd6000110004e0a56ca0bde51efa4ed2ea4199e61cfffd",
+    "EHCB-r1-CH-07": "2cfa5ff4a21690b45e1ff9d0a27575491e04a42ba5a746b7b5ffaf15c6600dd3",
+    "EHCB-r1-CH-08": "60d418406d59f75043c68d1c0d9a58be2288ccb7f915d5b2586140a3d018615d",
+    "EHCB-r1-CH-09": "be028a90ffa1aa488cfab25ae2c6b17e164a0cb5e964c7b452b7a96d0550519f",
+    "EHCB-r1-CH-10": "d63260ec944455459376448fa4989254f569ffbfdc8d3be03f58ffa03c2be59d",
+    "EHCB-r1-CH-11": "6f8e6b77ddac7e911413a86af4b7065c2cd201f931df886cd323fda480cf41da",
+    "EHCB-r1-CR-01": "f8db4738e15d53b889f67a9416b2306d1de67cb487c942b2670f1db673a9277f",
+    "EHCB-r1-CR-02": "0ca9a7e51ebb1e9f74f4dc1ba251d74d3a47f8e103097b4f2c86a0a084850453",
+    "EHCB-r1-CR-03": "ce60563c9023a8565974d294ee821dc5af2c0965e0398a8402e67c5cb64caa4c",
+    "EHCB-r1-CR-04": "52e7330c96497576b45f30f2583b3bfc9a9a2c25bc8f4f23a4d7cf10f4bfc7e4",
+    "EHCB-r1-CR-05": "082e63f16428af9fd996a1b2c54ce97e1c4a07955cc047c229a6c0ed2e515e70",
+    "EHCB-r1-CR-06": "1491428fb8da01687c5c7002b5f26ff9f3bca2696a73e82bf7cbb0ae85a6a5a4",
+    "EHCB-r1-CR-07": "b64f4c96e9f3d60f8bc800d3345acf1a5453dd58f00ed25f0cef6e25dd30504d",
+    "EHCB-r1-CR-08": "cf56f73d394c76f2f5cab4d99d0b9f725ffc0eaccaf83791e4cb9354ca0256d1",
+    "EHCB-r1-CR-09": "735453f7b8468f66961a3964140ee98cb0323dfef84be5b98094dd087eaefc41",
+    "EHCB-r1-CR-10": "38d6aeb9e5df9c1efd827d24e9fa285f81cb4fd9885f4792cf0c8d0ecd1e4878",
+    "EHCB-r1-CR-11": "9fc4ea439c4c6b04b65fb8f731d29931afc716b9c7725ad897090a5355e27340",
+    "EHCB-r1-CR-12": "8d5e0d7ad402875a932e3195404d19290c0f838026fcfe2594831b29f251ea0b",
+    "EHCB-r1-CR-13": "c62c5d66cdaea0846d47dd50c8c559559dd2983a807ed82672b3614437eaffa4",
+    "EHCB-r1-GW-01": "69ec28490e3331eb8f39fa827df723101592769d212b36db1cbb1f432e62f552",
+    "EHCB-r1-GW-02": "35887c067b83a46e4ef243329251c60a531d84396c7c947383e2680d985da391",
+    "EHCB-r1-GW-03": "d11a86851ef0fb82246083be8497b04e326083097555eef11cfdc15b27bf6b39",
+    "EHCB-r1-GW-04": "766e0dc64bd4f62ad56e2e8e0859f31fd3306d7d6223da87336bb6068e0ada1f",
+    "EHCB-r1-GW-05": "12f082e272524c2cc933c8678423da880fa595bdff2b1667ab80b93bb6cad700",
+    "EHCB-r1-GW-06": "14d313801a2206b227dc05839f70c45f1f29a7f6191bb7c9dca32a2855c2c9ac",
+    "EHCB-r1-GW-07": "d99527f0df51fd02db8130b0105f2a478c11e38d0474e06003837f6a325edc9e",
+    "EHCB-r1-GW-08": "7a816838a9fb1461f93379ea7ecf8f8711629dba898c08877b164cd61508df4e",
+    "EHCB-r1-GW-09": "7724d3c217ca2e19f19fbf59545900da5f0c91d432e0f09e56ee61141a29ad9f",
+    "EHCB-r1-GW-10": "0389342cce3f98d96a4bae2f9e56836dc504c26416843e5b667fcfcd57b723f0",
+    "EHCB-r1-KB-01": "722946855456b7a8971742b12515820933e8fcc5aefc62308f96816109f2f392",
+    "EHCB-r1-KB-02": "aa7c71c177431d2c4c3fb0d001dc011c790a1a8bc93876d71f81973d277920e8",
+    "EHCB-r1-KB-03": "5bf4eab69d7d58d395ea77bd41df5ac10fcb6ee11aa6ca5dbc4abe598070ee7a",
+    "EHCB-r1-KB-04": "c778b6299cdf2403a2ffa90401651d1e5b2dad8a91d37dfb7fc331e78f492e73",
+    "EHCB-r1-KB-05": "5ff21221a2b797b5a7d0f8ff9003cacb1e6cbf76c4f7d9cffd7a63fda1535170",
+    "EHCB-r1-KB-06": "751483b83d5d1614c7167252370f7c8b8fc6683975ff8c5709f12ab4ef793754",
+    "EHCB-r1-KB-07": "02e13fffd64fc76eb70c459fedb8c6dc8bf1def59ca88e2c8232d46378042c74",
+    "EHCB-r1-KB-08": "39020e5d6452e8511d6ab9c2ccc939096cd7dad4ec8bf4f272250a528e173b99",
+    "EHCB-r1-KB-09": "5fcfe14e26274f5896e27cf12faa7bfa7135474197b0d4f5a95442a88569fd25",
+    "EHCB-r1-KB-10": "31495a60dbb37966b9116711e5918e28e2400beee762af3133e0e0aa3d9f775e",
+    "EHCB-r1-PS-01": "96ef798e0f9d4b3a12fd1a3d458464ff9eed8ea6e1121e3407e955b809813075",
+    "EHCB-r1-PS-02": "a93e70fd841e50cceba26312d17f01a7655c7ad2afa6b1621180d04846591fac",
+    "EHCB-r1-PS-03": "2d29e6067e58aed5a4af2628f8e7d5d85ecf27bfa5a82c65bd4fe870b751fe77",
+    "EHCB-r1-PS-04": "d1825589fb49ce8d7378d66de72d012d9219e9951b29943923073729eddcf6fc",
+    "EHCB-r1-PS-05": "62bf9791c5fd1492b5a0ecd678ecc98d591d2196c44ee163b2932c729403eb32",
+    "EHCB-r1-PS-06": "1c37aca90fa354757f14a8e26bfb8fd1e302739a3184b7be97e3353346844588",
+    "EHCB-r1-PS-07": "4fa0f49c92aef2c72ed48ad062bbbe694d98c122efa73883d77b051d28663cef",
+    "EHCB-r1-PS-08": "36e2ee676910c382faa2a710099270979dce03a3718a0b89fcfdc89ad2a063e9",
+    "EHCB-r1-PS-09": "4ead207d485a403fa85332e1a5d5b67e10e722b34d05226a9a2f998a390fdf8d",
+    "EHCB-r1-PS-10": "001522712c66944c611db4f1870650e6a4fa8f0ba4ba5af41cd02d939901f9a8",
+    "EHCB-r1-SR-01": "2278de3351b200e2063d81afd42f4f9ef54a97ae01fbf6fead532aba41c7f545",
+    "EHCB-r1-SR-02": "e09f4aeb32e6c5129a7069458ae1e7b6c23c61d333dadb8a18a61991e17afc66",
+    "EHCB-r1-SR-03": "81111c7a7a07b647dea5a94f89cf56248e977a6084aea0af2f71143b43bdb40a",
+    "EHCB-r1-SR-04": "5be530026e8051d9e50765bc8b1f3e5ba9dde87339a2923411daa795ea27b01b",
+    "EHCB-r1-SR-05": "476943d36809ffbb9e6ee8774ef8c1b2f8da1c5d8a5406d796e386ff8bc2ffaa",
+    "EHCB-r1-SR-06": "307840bbc3c07e273c0c632a4426bfbfc8c7e6eec9a381bef8c908dc54fc1d42",
+    "EHCB-r1-SR-07": "cdf5582a9933bd06dfa4cee8ae1a5758c57d007f92f83ccbb6c9e2ee04b81e8c",
+    "EHCB-r1-SR-08": "4efa64ebdd52f914fa5df71526ac37f0843416f6e5c99b0ab2ad3ef3c6686237",
+    "EHCB-r1-SR-09": "34ecd87bcb102d438977df5a867e5a6436077a47a74fd141b7a4bc555d8f6fc1",
+    "EHCB-r1-SR-10": "5ea8d2ac98622d3f24a71fa67b7c153bc43bae4c33d484dcb328cb6634011725",
+    "EHCB-r1-TL-01": "ab16416d079a3def0a90d086563b8b55a94f6d9125ea1ad6b32135c46677d86d",
+    "EHCB-r1-TL-02": "a731bdfd48f596cf8858730b7afa17bfb0af39c9dbc193f3a0084c53473a2c35",
+    "EHCB-r1-TL-03": "3fd82bc7f0a3cda30aee011c5adb0308400ea106b4a20e9f275a1f8add4e96fc",
+    "EHCB-r1-TL-04": "d8b5593b7189563cfc9ed74f418250d2cc174a67bb1fa0af2aa4ea1caf4ba916",
+    "EHCB-r1-TL-05": "c261ecaccbb67c8a4dea7b1ca5f77b210e91bd871cab9a7e93b4f883b39f9789",
+    "EHCB-r1-TL-06": "de6955d6d647961cc8ecc9579532718a754bd179b74b3528b878a82a2309cabd",
+    "EHCB-r1-TL-07": "278b96954e4b9c74b512f9c80dc675b246f6c34dcf98230fcd23b8d4a8ba1b1c",
+    "EHCB-r1-TL-08": "b9677a923238b5309b5f54f89bc27b3b93917a28d02a6cb5336f7d202c167f3b",
+    "EHCB-r1-TL-09": "53bf4fccd6a3f977c14176cf70b90d3cb62fcff6c76265c6aacbdcf142735a0d",
+    "EHCB-r1-TL-10": "1b17cb9f1db95fc59a0e7329b4a7bb64c10132d840617a23f89555a89ebd7aec",
+    "EHCB-r1-TL-11": "b892dd3855166515043b355323f16ed2fd9165cabac4d1b7c2832607256ba2f5",
+    "EHCB-r1-TL-12": "905edf170c40ada72c5d4da9501ded26a3d0afb30f71edc9a905d6196c707404",
+    "EHCB-r1-TL-13": "187bc4f79f8f1a947ea4eb8253e3ccf4b6f67d78f9fba4e85ed76ae0754ce9b6",
+    "EHCB-r1-TL-14": "272842612a638e5cecd851a9c5a9537e53cac9b6627d0af037605e905f2c4e49",
+    "EHCB-r1-TL-15": "d862531f1556d678279a5af6f7be82f3ce96d8d8b83b6b2626bce9468d0bfaa5"
+  },
+  "per_item_sha256_scheme": "sha256 of the item object serialized as canonical JSON (sorted keys, separators (',',':'), UTF-8)",
+  "quarantine": {
+    "checked_sources": [
+      {
+        "overlap_with_corpus": "none - C++ code-health files, not an estate parity surface; not a source for any corpus item",
+        "set": "3sx A-001 task set (24-file replica, crowded-street/3sx @ 17d47de736b54638fda035c23dee70d592216d8b)",
+        "used_for": "modeldev swap arms evaluation / quant selection (org:D-1526; B2 deferred R-014)"
+      },
+      {
+        "overlap_with_corpus": "none",
+        "set": "std-quality-* seed set",
+        "used_for": "never-worse gate in 3sx arms acceptance (A-012)"
+      }
+    ],
+    "forward_rule": "If any corpus item is later used to tune any later model, it moves to this list via a quality-lane edit row with cause and is excluded from subsequent campaigns; silent removal is forbidden.",
+    "items": [],
+    "rationale": "All 100 items authored fresh by quality-engineer (acceptance side) from pinned estate bytes (protocol doc, service map, eHermes repo). No item derives from a task set used to tune a later model; the two known model-facing task sets were checked for overlap and are disjoint from the 9 parity surfaces."
+  },
+  "remainder_allocation": {
+    "awarded": {
+      "agent-core": 1,
+      "channels": 1,
+      "cli-api": 0,
+      "cron": 3,
+      "gateway": 0,
+      "kanban": 0,
+      "persistence-state": 0,
+      "skills-runtime": 0,
+      "tools": 5
+    },
+    "exact_proportions": {
+      "agent-core": 0.8333,
+      "channels": 0.8333,
+      "cli-api": 0.0,
+      "cron": 3.3333,
+      "gateway": 0.0,
+      "kanban": 0.0,
+      "persistence-state": 0.0,
+      "skills-runtime": 0.0,
+      "tools": 5.0
+    },
+    "method": "largest-remainder on weights, pool = 100 - (9 surfaces x 10 minimum)",
+    "pool": 10
+  },
+  "replay": "See corpus/README.md and protocol section 10. Third party replays from committed bytes + this manifest: verify per_item_sha256 against canonical-JSON items, verify oracle_pins, re-enumerate surfaces from the live map (map governs).",
+  "size": {
+    "min_per_surface": 10,
+    "total": 100
+  },
+  "surface_counts": {
+    "agent-core": 11,
+    "channels": 11,
+    "cli-api": 10,
+    "cron": 13,
+    "gateway": 10,
+    "kanban": 10,
+    "persistence-state": 10,
+    "skills-runtime": 10,
+    "tools": 15
+  },
+  "surface_enumeration_source": {
+    "path": "business-process/ops/service-map/map.yaml",
+    "repo": "hermes_agent (estate)",
+    "sha256_pin": "b22db383dba5af300c3987467dfaa2b80c35d110766e6fb2211d7b3b7a42331e",
+    "verified_live_at_freeze": true
+  },
+  "usage_weights": {
+    "agent-core": 1,
+    "channels": 1,
+    "cli-api": 0,
+    "cron": 4,
+    "gateway": 0,
+    "kanban": 0,
+    "persistence-state": 0,
+    "skills-runtime": 0,
+    "tools": 6
+  },
+  "weight_rule": "weight(surface) = count of consumer + job register rows in map.yaml attributable to the surface per attribution_table (section 6 hints primary; con/agent-rbac-sa attributed to agent-core; media-side and network consumer rows out of parity scope: con/esonarr-contract-freeze, con/jellyfin-bazarr-nfs, con/seerr-requests-chain, con/homelab-compartment-vips)."
+}

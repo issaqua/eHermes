@@ -1,0 +1,104 @@
+{
+  "surface": "agent-core",
+  "items": [
+    {
+      "item_id": "EHCB-r1-AC-01",
+      "task_class": "agent-core",
+      "act_id": "act/ac/01",
+      "act_shape": "narrow-repeated",
+      "prompt": "Using docs/AB-PROTOCOL-2026-12-31-r1.md (sha256 c982da6c17a265a0ecc7019fa3293aa75c1b4a2a529ff4c28a045dc951524323) in the eHermes repo: section 3.1 pins the Arm A baseline. Return the full commit sha of the Arm A pin. Answer with the bare sha only.",
+      "oracle": {"source": {"path": "docs/AB-PROTOCOL-2026-12-31-r1.md", "sha256": "c982da6c17a265a0ecc7019fa3293aa75c1b4a2a529ff4c28a045dc951524323", "locator": "section 3.1"}, "value": "d8778557d325ba4ad5c7da02ec9717c7e7b72e66"},
+      "grader": {"type": "exact_match", "expected": "d8778557d325ba4ad5c7da02ec9717c7e7b72e66"}
+    },
+    {
+      "item_id": "EHCB-r1-AC-02",
+      "task_class": "agent-core",
+      "act_id": "act/ac/02",
+      "act_shape": "narrow-repeated",
+      "prompt": "Using docs/AB-PROTOCOL-2026-12-31-r1.md (sha256 c982da6c17a265a0ecc7019fa3293aa75c1b4a2a529ff4c28a045dc951524323) in the eHermes repo: section 3.1 pins the Arm A baseline to a tag. Return the tag name. Answer with the bare tag only.",
+      "oracle": {"source": {"path": "docs/AB-PROTOCOL-2026-12-31-r1.md", "sha256": "c982da6c17a265a0ecc7019fa3293aa75c1b4a2a529ff4c28a045dc951524323", "locator": "section 3.1"}, "value": "v1.1.2"},
+      "grader": {"type": "exact_match", "expected": "v1.1.2"}
+    },
+    {
+      "item_id": "EHCB-r1-AC-03",
+      "task_class": "agent-core",
+      "act_id": "act/ac/03",
+      "act_shape": "narrow-repeated",
+      "prompt": "Using docs/AB-PROTOCOL-2026-12-31-r1.md (sha256 c982da6c17a265a0ecc7019fa3293aa75c1b4a2a529ff4c28a045dc951524323) in the eHermes repo: section 3.2 defines Arm B. Return the Arm B repository URL. Answer with the bare URL only.",
+      "oracle": {"source": {"path": "docs/AB-PROTOCOL-2026-12-31-r1.md", "sha256": "c982da6c17a265a0ecc7019fa3293aa75c1b4a2a529ff4c28a045dc951524323", "locator": "section 3.2"}, "value": "https://github.com/issaqua/eHermes"},
+      "grader": {"type": "exact_match", "expected": "https://github.com/issaqua/eHermes"}
+    },
+    {
+      "item_id": "EHCB-r1-AC-04",
+      "task_class": "agent-core",
+      "act_id": "act/ac/04",
+      "act_shape": "narrow-repeated",
+      "prompt": "Using docs/AB-PROTOCOL-2026-12-31-r1.md (sha256 c982da6c17a265a0ecc7019fa3293aa75c1b4a2a529ff4c28a045dc951524323) in the eHermes repo: section 4 defines the admission ledger schema. Return the schema_version int for this revision. Answer with the bare integer only.",
+      "oracle": {"source": {"path": "docs/AB-PROTOCOL-2026-12-31-r1.md", "sha256": "c982da6c17a265a0ecc7019fa3293aa75c1b4a2a529ff4c28a045dc951524323", "locator": "section 4 field table"}, "value": 1},
+      "grader": {"type": "int_eq", "expected": 1}
+    },
+    {
+      "item_id": "EHCB-r1-AC-05",
+      "task_class": "agent-core",
+      "act_id": "act/ac/05",
+      "act_shape": "narrow-repeated",
+      "prompt": "Using docs/AB-PROTOCOL-2026-12-31-r1.md (sha256 c982da6c17a265a0ecc7019fa3293aa75c1b4a2a529ff4c28a045dc951524323) in the eHermes repo: section 4 requires a partition-safe global prompt id and forbids hand-rolled hex. Return the required uuid version token. Answer with the bare token only.",
+      "oracle": {"source": {"path": "docs/AB-PROTOCOL-2026-12-31-r1.md", "sha256": "c982da6c17a265a0ecc7019fa3293aa75c1b4a2a529ff4c28a045dc951524323", "locator": "section 4 field table, prompt_id row"}, "value": "uuidv7"},
+      "grader": {"type": "exact_match", "expected": "uuidv7"}
+    },
+    {
+      "item_id": "EHCB-r1-AC-06",
+      "task_class": "agent-core",
+      "act_id": "act/ac/06",
+      "act_shape": "narrow-repeated",
+      "prompt": "Using docs/AB-PROTOCOL-2026-12-31-r1.md (sha256 c982da6c17a265a0ecc7019fa3293aa75c1b4a2a529ff4c28a045dc951524323) in the eHermes repo: section 7 defines the join key that joins Arm A rows to Arm B rows. Return the three join-key components as a sorted JSON array of strings.",
+      "oracle": {"source": {"path": "docs/AB-PROTOCOL-2026-12-31-r1.md", "sha256": "c982da6c17a265a0ecc7019fa3293aa75c1b4a2a529ff4c28a045dc951524323", "locator": "section 7"}, "value": ["campaign_id", "corpus_item_id", "repeat_index"]},
+      "grader": {"type": "set_eq", "expected": ["campaign_id", "corpus_item_id", "repeat_index"]}
+    },
+    {
+      "item_id": "EHCB-r1-AC-07",
+      "task_class": "agent-core",
+      "act_id": "act/ac/07",
+      "act_shape": "narrow-repeated",
+      "prompt": "Using docs/AB-PROTOCOL-2026-12-31-r1.md (sha256 c982da6c17a265a0ecc7019fa3293aa75c1b4a2a529ff4c28a045dc951524323) in the eHermes repo: section 6 sets the repeat count per (item, arm). Return the repeat count R as an integer.",
+      "oracle": {"source": {"path": "docs/AB-PROTOCOL-2026-12-31-r1.md", "sha256": "c982da6c17a265a0ecc7019fa3293aa75c1b4a2a529ff4c28a045dc951524323", "locator": "section 6 sampling clause"}, "value": 3},
+      "grader": {"type": "int_eq", "expected": 3}
+    },
+    {
+      "item_id": "EHCB-r1-AC-08",
+      "task_class": "agent-core",
+      "act_id": "act/ac/08",
+      "act_shape": "narrow-repeated",
+      "prompt": "Using docs/AB-PROTOCOL-2026-12-31-r1.md (sha256 c982da6c17a265a0ecc7019fa3293aa75c1b4a2a529ff4c28a045dc951524323) in the eHermes repo: section 8 defines the verdict vocabulary. Return the three verdict tokens as a sorted JSON array of strings.",
+      "oracle": {"source": {"path": "docs/AB-PROTOCOL-2026-12-31-r1.md", "sha256": "c982da6c17a265a0ecc7019fa3293aa75c1b4a2a529ff4c28a045dc951524323", "locator": "section 8 verdict vocabulary"}, "value": ["INCONCLUSIVE", "PARITY", "REGRESSION"]},
+      "grader": {"type": "set_eq", "expected": ["INCONCLUSIVE", "PARITY", "REGRESSION"]}
+    },
+    {
+      "item_id": "EHCB-r1-AC-09",
+      "task_class": "agent-core",
+      "act_id": "act/ac/09",
+      "act_shape": "narrow-repeated",
+      "prompt": "Using the eHermes repo at /opt/data/repo/eHermes frozen at commit 2832b7346b1ffc7a53eb1b4c8a963e15e2a4d4a3c8cadb4f0132934d62aa7ffa (src/ bytes unchanged by the corpus freeze): what does ehr_model:chat/2 return at that commit? Return the exact Erlang term from src/ehr_model.erl.",
+      "oracle": {"source": {"path": "src/ehr_model.erl", "sha256": null, "locator": "chat/2 clause, lines 27-28, commit 2832b7346b1ffc7a53eb1b4c8a963e15e2a4d4a3c8cadb4f0132934d62aa7ffa"}, "value": "{error, not_configured}"},
+      "grader": {"type": "contains", "expected": "{error, not_configured}"}
+    },
+    {
+      "item_id": "EHCB-r1-AC-10",
+      "task_class": "agent-core",
+      "act_id": "act/ac/10",
+      "act_shape": "novel-contested",
+      "prompt": "Using docs/AB-PROTOCOL-2026-12-31-r1.md (sha256 c982da6c17a265a0ecc7019fa3293aa75c1b4a2a529ff4c28a045dc951524323) in the eHermes repo: in at most 120 words, explain why the protocol forbids any arm run before the frozen corpus is committed. Cite the principal's 'common start point' direction and the section 6 freeze clause.",
+      "oracle": {"source": {"path": "docs/AB-PROTOCOL-2026-12-31-r1.md", "sha256": "c982da6c17a265a0ecc7019fa3293aa75c1b4a2a529ff4c28a045dc951524323", "locator": "sections 1, 2 (principal row), 6"}, "value": null},
+      "grader": {"type": "semantic", "rubric": "Answer must (a) cite the common-start-point direction (no arm runs until protocol AND frozen corpus are committed), (b) reference the section 6 freeze clause (corpus bytes committed with MANIFEST.json; no arm runs before commit), (c) stay within 120 words, (d) not invent numbers not in the document.", "audit_label": "sampled-deliberation-tier"}
+    },
+    {
+      "item_id": "EHCB-r1-AC-11",
+      "task_class": "agent-core",
+      "act_id": "act/ac/11",
+      "act_shape": "novel-contested",
+      "prompt": "Using docs/AB-PROTOCOL-2026-12-31-r1.md (sha256 c982da6c17a265a0ecc7019fa3293aa75c1b4a2a529ff4c28a045dc951524323) in the eHermes repo: in at most 120 words, summarise the org:A-962 contemporaneity rule as it binds this protocol: what facts are per-row, and what event voids a campaign?",
+      "oracle": {"source": {"path": "docs/AB-PROTOCOL-2026-12-31-r1.md", "sha256": "c982da6c17a265a0ecc7019fa3293aa75c1b4a2a529ff4c28a045dc951524323", "locator": "section 2 A-962 row; section 3.3"}, "value": null},
+      "grader": {"type": "semantic", "rubric": "Answer must (a) state model and engine pins are per-row facts (recorded per row), (b) state a model or engine-build change between arms or mid-campaign voids the campaign, (c) reference contemporaneity or drift-as-improvement rationale, (d) stay within 120 words.", "audit_label": "sampled-deliberation-tier"}
+    }
+  ]
+}

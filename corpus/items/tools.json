@@ -1,0 +1,140 @@
+{
+  "surface": "tools",
+  "items": [
+    {
+      "item_id": "EHCB-r1-TL-01",
+      "task_class": "tools",
+      "act_id": "act/tl/01",
+      "act_shape": "narrow-repeated",
+      "prompt": "Using the estate service map at business-process/ops/service-map/map.yaml (sha256 b22db383dba5af300c3987467dfaa2b80c35d110766e6fb2211d7b3b7a42331e): return the consumer register id for gateway main-path inference. Answer with the bare id only.",
+      "oracle": {"source": {"path": "business-process/ops/service-map/map.yaml", "sha256": "b22db383dba5af300c3987467dfaa2b80c35d110766e6fb2211d7b3b7a42331e", "locator": "consumers register, con/hermes-main-path row"}, "value": "con/hermes-main-path"},
+      "grader": {"type": "exact_match", "expected": "con/hermes-main-path"}
+    },
+    {
+      "item_id": "EHCB-r1-TL-02",
+      "task_class": "tools",
+      "act_id": "act/tl/02",
+      "act_shape": "narrow-repeated",
+      "prompt": "Using the estate service map at business-process/ops/service-map/map.yaml (sha256 b22db383dba5af300c3987467dfaa2b80c35d110766e6fb2211d7b3b7a42331e): return the consumes field value on the con/hermes-main-path row. Answer with the bare string only.",
+      "oracle": {"source": {"path": "business-process/ops/service-map/map.yaml", "sha256": "b22db383dba5af300c3987467dfaa2b80c35d110766e6fb2211d7b3b7a42331e", "locator": "consumers register, con/hermes-main-path row, consumes field"}, "value": "ep/basalt.int:8080"},
+      "grader": {"type": "exact_match", "expected": "ep/basalt.int:8080"}
+    },
+    {
+      "item_id": "EHCB-r1-TL-03",
+      "task_class": "tools",
+      "act_id": "act/tl/03",
+      "act_shape": "narrow-repeated",
+      "prompt": "Using the estate service map at business-process/ops/service-map/map.yaml (sha256 b22db383dba5af300c3987467dfaa2b80c35d110766e6fb2211d7b3b7a42331e): return the consumer register id for web research / browser tools. Answer with the bare id only.",
+      "oracle": {"source": {"path": "business-process/ops/service-map/map.yaml", "sha256": "b22db383dba5af300c3987467dfaa2b80c35d110766e6fb2211d7b3b7a42331e", "locator": "consumers register, con/hermes-web-research row"}, "value": "con/hermes-web-research"},
+      "grader": {"type": "exact_match", "expected": "con/hermes-web-research"}
+    },
+    {
+      "item_id": "EHCB-r1-TL-04",
+      "task_class": "tools",
+      "act_id": "act/tl/04",
+      "act_shape": "narrow-repeated",
+      "prompt": "Using the estate service map at business-process/ops/service-map/map.yaml (sha256 b22db383dba5af300c3987467dfaa2b80c35d110766e6fb2211d7b3b7a42331e): return the two endpoint ids consumed by con/hermes-web-research as a sorted JSON array of strings.",
+      "oracle": {"source": {"path": "business-process/ops/service-map/map.yaml", "sha256": "b22db383dba5af300c3987467dfaa2b80c35d110766e6fb2211d7b3b7a42331e", "locator": "consumers register, con/hermes-web-research row, consumes field"}, "value": ["ep/firecrawl.int:3002", "ep/searxng.int:8080"]},
+      "grader": {"type": "set_eq", "expected": ["ep/firecrawl.int:3002", "ep/searxng.int:8080"]}
+    },
+    {
+      "item_id": "EHCB-r1-TL-05",
+      "task_class": "tools",
+      "act_id": "act/tl/05",
+      "act_shape": "narrow-repeated",
+      "prompt": "Using the estate service map at business-process/ops/service-map/map.yaml (sha256 b22db383dba5af300c3987467dfaa2b80c35d110766e6fb2211d7b3b7a42331e): return the consumes field value on the con/hermes-image-gen row. Answer with the bare string only.",
+      "oracle": {"source": {"path": "business-process/ops/service-map/map.yaml", "sha256": "b22db383dba5af300c3987467dfaa2b80c35d110766e6fb2211d7b3b7a42331e", "locator": "consumers register, con/hermes-image-gen row, consumes field"}, "value": "ep/comfyui.int:8188"},
+      "grader": {"type": "exact_match", "expected": "ep/comfyui.int:8188"}
+    },
+    {
+      "item_id": "EHCB-r1-TL-06",
+      "task_class": "tools",
+      "act_id": "act/tl/06",
+      "act_shape": "narrow-repeated",
+      "prompt": "Using the estate service map at business-process/ops/service-map/map.yaml (sha256 b22db383dba5af300c3987467dfaa2b80c35d110766e6fb2211d7b3b7a42331e): return the six con/hermes-* consumer register ids as a sorted JSON array of strings.",
+      "oracle": {"source": {"path": "business-process/ops/service-map/map.yaml", "sha256": "b22db383dba5af300c3987467dfaa2b80c35d110766e6fb2211d7b3b7a42331e", "locator": "consumers register, six con/hermes-* rows"}, "value": ["con/hermes-arr-skills", "con/hermes-aux-routing", "con/hermes-decision-model", "con/hermes-image-gen", "con/hermes-main-path", "con/hermes-web-research"]},
+      "grader": {"type": "set_eq", "expected": ["con/hermes-arr-skills", "con/hermes-aux-routing", "con/hermes-decision-model", "con/hermes-image-gen", "con/hermes-main-path", "con/hermes-web-research"]}
+    },
+    {
+      "item_id": "EHCB-r1-TL-07",
+      "task_class": "tools",
+      "act_id": "act/tl/07",
+      "act_shape": "narrow-repeated",
+      "prompt": "Using the estate service map at business-process/ops/service-map/map.yaml (sha256 b22db383dba5af300c3987467dfaa2b80c35d110766e6fb2211d7b3b7a42331e): return the aux lane list from the consumer field on the con/hermes-aux-routing row, after the 'Hermes aux lanes: ' prefix. Answer with the bare list string only, in the order written.",
+      "oracle": {"source": {"path": "business-process/ops/service-map/map.yaml", "sha256": "b22db383dba5af300c3987467dfaa2b80c35d110766e6fb2211d7b3b7a42331e", "locator": "consumers register, con/hermes-aux-routing row, consumer field"}, "value": "compression, title_generation, memory_query_rewrite, goal_judge, tts_audio_tags, monitor"},
+      "grader": {"type": "exact_match", "expected": "compression, title_generation, memory_query_rewrite, goal_judge, tts_audio_tags, monitor"}
+    },
+    {
+      "item_id": "EHCB-r1-TL-08",
+      "task_class": "tools",
+      "act_id": "act/tl/08",
+      "act_shape": "narrow-repeated",
+      "prompt": "Using the estate service map at business-process/ops/service-map/map.yaml (sha256 b22db383dba5af300c3987467dfaa2b80c35d110766e6fb2211d7b3b7a42331e): return the consumes field value on the con/hermes-aux-routing row. Answer with the bare string only.",
+      "oracle": {"source": {"path": "business-process/ops/service-map/map.yaml", "sha256": "b22db383dba5af300c3987467dfaa2b80c35d110766e6fb2211d7b3b7a42331e", "locator": "consumers register, con/hermes-aux-routing row, consumes field"}, "value": "ep/router.inpod:18434"},
+      "grader": {"type": "exact_match", "expected": "ep/router.inpod:18434"}
+    },
+    {
+      "item_id": "EHCB-r1-TL-09",
+      "task_class": "tools",
+      "act_id": "act/tl/09",
+      "act_shape": "narrow-repeated",
+      "prompt": "Using the estate service map at business-process/ops/service-map/map.yaml (sha256 b22db383dba5af300c3987467dfaa2b80c35d110766e6fb2211d7b3b7a42331e): return the consumes field value on the con/hermes-decision-model row. Answer with the bare id only.",
+      "oracle": {"source": {"path": "business-process/ops/service-map/map.yaml", "sha256": "b22db383dba5af300c3987467dfaa2b80c35d110766e6fb2211d7b3b7a42331e", "locator": "consumers register, con/hermes-decision-model row, consumes field"}, "value": "eng/llamacpp-router"},
+      "grader": {"type": "exact_match", "expected": "eng/llamacpp-router"}
+    },
+    {
+      "item_id": "EHCB-r1-TL-10",
+      "task_class": "tools",
+      "act_id": "act/tl/10",
+      "act_shape": "narrow-repeated",
+      "prompt": "Using the estate service map at business-process/ops/service-map/map.yaml (sha256 b22db383dba5af300c3987467dfaa2b80c35d110766e6fb2211d7b3b7a42331e): return the consumer field string on the con/hermes-arr-skills row. Answer with the bare string only.",
+      "oracle": {"source": {"path": "business-process/ops/service-map/map.yaml", "sha256": "b22db383dba5af300c3987467dfaa2b80c35d110766e6fb2211d7b3b7a42331e", "locator": "consumers register, con/hermes-arr-skills row, consumer field"}, "value": "skills sonarr-batch-import, media-library-sync"},
+      "grader": {"type": "exact_match", "expected": "skills sonarr-batch-import, media-library-sync"}
+    },
+    {
+      "item_id": "EHCB-r1-TL-11",
+      "task_class": "tools",
+      "act_id": "act/tl/11",
+      "act_shape": "narrow-repeated",
+      "prompt": "Using the estate service map at business-process/ops/service-map/map.yaml (sha256 b22db383dba5af300c3987467dfaa2b80c35d110766e6fb2211d7b3b7a42331e): return the full contract string on the con/hermes-web-research row. Answer with the bare string only.",
+      "oracle": {"source": {"path": "business-process/ops/service-map/map.yaml", "sha256": "b22db383dba5af300c3987467dfaa2b80c35d110766e6fb2211d7b3b7a42331e", "locator": "consumers register, con/hermes-web-research row, contract field"}, "value": "internal-first per D-068; crawl state disposable (emptyDir PG)"},
+      "grader": {"type": "exact_match", "expected": "internal-first per D-068; crawl state disposable (emptyDir PG)"}
+    },
+    {
+      "item_id": "EHCB-r1-TL-12",
+      "task_class": "tools",
+      "act_id": "act/tl/12",
+      "act_shape": "narrow-repeated",
+      "prompt": "Using the estate service map at business-process/ops/service-map/map.yaml (sha256 b22db383dba5af300c3987467dfaa2b80c35d110766e6fb2211d7b3b7a42331e): return the criticality recorded on the ep/basalt.int:8080 row. Answer with the bare token only.",
+      "oracle": {"source": {"path": "business-process/ops/service-map/map.yaml", "sha256": "b22db383dba5af300c3987467dfaa2b80c35d110766e6fb2211d7b3b7a42331e", "locator": "endpoints register, ep/basalt.int:8080 row, criticality field"}, "value": "critical"},
+      "grader": {"type": "exact_match", "expected": "critical"}
+    },
+    {
+      "item_id": "EHCB-r1-TL-13",
+      "task_class": "tools",
+      "act_id": "act/tl/13",
+      "act_shape": "narrow-repeated",
+      "prompt": "Using the estate service map at business-process/ops/service-map/map.yaml (sha256 b22db383dba5af300c3987467dfaa2b80c35d110766e6fb2211d7b3b7a42331e): return the provenance token recorded on the con/hermes-decision-model row. Answer with the bare token only.",
+      "oracle": {"source": {"path": "business-process/ops/service-map/map.yaml", "sha256": "b22db383dba5af300c3987467dfaa2b80c35d110766e6fb2211d7b3b7a42331e", "locator": "consumers register, con/hermes-decision-model row, provenance field"}, "value": "live"},
+      "grader": {"type": "exact_match", "expected": "live"}
+    },
+    {
+      "item_id": "EHCB-r1-TL-14",
+      "task_class": "tools",
+      "act_id": "act/tl/14",
+      "act_shape": "novel-contested",
+      "prompt": "Using the estate service map at business-process/ops/service-map/map.yaml (sha256 b22db383dba5af300c3987467dfaa2b80c35d110766e6fb2211d7b3b7a42331e): in at most 120 words, explain the single-model regime D-138 as recorded on the con/hermes-decision-model contract: how many models the config references, and the residency/eviction semantics.",
+      "oracle": {"source": {"path": "business-process/ops/service-map/map.yaml", "sha256": "b22db383dba5af300c3987467dfaa2b80c35d110766e6fb2211d7b3b7a42331e", "locator": "consumers register, con/hermes-decision-model row, contract field"}, "value": null},
+      "grader": {"type": "semantic", "rubric": "Answer must (a) state config.yaml references exactly one model, (b) state resident-while-warm with idle-sweep and one-resident eviction (--models-max 1), (c) stay within 120 words.", "audit_label": "sampled-deliberation-tier"}
+    },
+    {
+      "item_id": "EHCB-r1-TL-15",
+      "task_class": "tools",
+      "act_id": "act/tl/15",
+      "act_shape": "novel-contested",
+      "prompt": "Using the estate service map at business-process/ops/service-map/map.yaml (sha256 b22db383dba5af300c3987467dfaa2b80c35d110766e6fb2211d7b3b7a42331e) and docs/AB-PROTOCOL-2026-12-31-r1.md (sha256 c982da6c17a265a0ecc7019fa3293aa75c1b4a2a529ff4c28a045dc951524323) section 6: in at most 120 words, explain why the tools surface carries the most consumer rows on the map and what the protocol says about reading deltas per act shape.",
+      "oracle": {"source": {"path": "docs/AB-PROTOCOL-2026-12-31-r1.md", "sha256": "c982da6c17a265a0ecc7019fa3293aa75c1b4a2a529ff4c28a045dc951524323", "locator": "section 6 act-shape clause; section 8 per-surface deltas"}, "value": null},
+      "grader": {"type": "semantic", "rubric": "Answer must (a) note tools has six con/hermes-* consumer rows (the largest consumer group on the map), (b) state arms are measured by act shape not model size and a blended accuracy across surfaces or act shapes is inadmissible, (c) stay within 120 words.", "audit_label": "sampled-deliberation-tier"}
+    }
+  ]
+}

@@ -1,0 +1,95 @@
+{
+  "surface": "kanban",
+  "items": [
+    {
+      "item_id": "EHCB-r1-KB-01",
+      "task_class": "kanban",
+      "act_id": "act/kb/01",
+      "act_shape": "narrow-repeated",
+      "prompt": "Using the eHermes repo at /opt/data/repo/eHermes frozen at commit 2832b7346b1ffc7a53eb1b4c8a963e15e2a4d4a3c8cadb4f0132934d62aa7ffa: what status does a new task row get by default in src/ehr_kanban.erl? Answer with the bare token only.",
+      "oracle": {"source": {"path": "src/ehr_kanban.erl", "sha256": null, "locator": "new-task record construction, line 42, commit 2832b7346b1ffc7a53eb1b4c8a963e15e2a4d4a3c8cadb4f0132934d62aa7ffa"}, "value": "todo"},
+      "grader": {"type": "exact_match", "expected": "todo"}
+    },
+    {
+      "item_id": "EHCB-r1-KB-02",
+      "task_class": "kanban",
+      "act_id": "act/kb/02",
+      "act_shape": "narrow-repeated",
+      "prompt": "Using the eHermes repo frozen at commit 2832b7346b1ffc7a53eb1b4c8a963e15e2a4d4a3c8cadb4f0132934d62aa7ffa: how many check rows (excluding the header line) does qa/ACC-EHERMES-001/checks.tsv contain? Answer with the bare integer only.",
+      "oracle": {"source": {"path": "qa/ACC-EHERMES-001/checks.tsv", "sha256": null, "locator": "32 lines total, 1 header, commit 2832b7346b1ffc7a53eb1b4c8a963e15e2a4d4a3c8cadb4f0132934d62aa7ffa"}, "value": 31},
+      "grader": {"type": "int_eq", "expected": 31}
+    },
+    {
+      "item_id": "EHCB-r1-KB-03",
+      "task_class": "kanban",
+      "act_id": "act/kb/03",
+      "act_shape": "narrow-repeated",
+      "prompt": "Using the eHermes repo frozen at commit 2832b7346b1ffc7a53eb1b4c8a963e15e2a4d4a3c8cadb4f0132934d62aa7ffa: how many lines does qa/ACC-EHERMES-001/pins.txt contain? Answer with the bare integer only.",
+      "oracle": {"source": {"path": "qa/ACC-EHERMES-001/pins.txt", "sha256": null, "locator": "line count, commit 2832b7346b1ffc7a53eb1b4c8a963e15e2a4d4a3c8cadb4f0132934d62aa7ffa"}, "value": 51},
+      "grader": {"type": "int_eq", "expected": 51}
+    },
+    {
+      "item_id": "EHCB-r1-KB-04",
+      "task_class": "kanban",
+      "act_id": "act/kb/04",
+      "act_shape": "narrow-repeated",
+      "prompt": "Using the eHermes repo frozen at commit 2832b7346b1ffc7a53eb1b4c8a963e15e2a4d4a3c8cadb4f0132934d62aa7ffa: return the acceptance suite id registered under qa/. Answer with the bare id only.",
+      "oracle": {"source": {"path": "qa/ACC-EHERMES-001/", "sha256": null, "locator": "directory name, commit 2832b7346b1ffc7a53eb1b4c8a963e15e2a4d4a3c8cadb4f0132934d62aa7ffa"}, "value": "ACC-EHERMES-001"},
+      "grader": {"type": "exact_match", "expected": "ACC-EHERMES-001"}
+    },
+    {
+      "item_id": "EHCB-r1-KB-05",
+      "task_class": "kanban",
+      "act_id": "act/kb/05",
+      "act_shape": "narrow-repeated",
+      "prompt": "Using the eHermes repo frozen at commit 2832b7346b1ffc7a53eb1b4c8a963e15e2a4d4a3c8cadb4f0132934d62aa7ffa: return the repo-relative path of the kanban module source file. Answer with the bare path only.",
+      "oracle": {"source": {"path": "src/ehr_kanban.erl", "sha256": null, "locator": "file path, commit 2832b7346b1ffc7a53eb1b4c8a963e15e2a4d4a3c8cadb4f0132934d62aa7ffa"}, "value": "src/ehr_kanban.erl"},
+      "grader": {"type": "exact_match", "expected": "src/ehr_kanban.erl"}
+    },
+    {
+      "item_id": "EHCB-r1-KB-06",
+      "task_class": "kanban",
+      "act_id": "act/kb/06",
+      "act_shape": "narrow-repeated",
+      "prompt": "Using the eHermes repo frozen at commit 2832b7346b1ffc7a53eb1b4c8a963e15e2a4d4a3c8cadb4f0132934d62aa7ffa: how many .erl files in src/ have names starting with ehr_? Answer with the bare integer only.",
+      "oracle": {"source": {"path": "src/", "sha256": null, "locator": "ls src/ehr_*.erl count, commit 2832b7346b1ffc7a53eb1b4c8a963e15e2a4d4a3c8cadb4f0132934d62aa7ffa"}, "value": 28},
+      "grader": {"type": "int_eq", "expected": 28}
+    },
+    {
+      "item_id": "EHCB-r1-KB-07",
+      "task_class": "kanban",
+      "act_id": "act/kb/07",
+      "act_shape": "narrow-repeated",
+      "prompt": "Using the eHermes repo git history: return the full commit sha of the commit that carried docs/AB-PARITY-REPORT-2026-12-31-r1.md (the parity report, message starting 'qa(parity): AB-PARITY-REPORT r1'). Answer with the bare sha only.",
+      "oracle": {"source": {"path": "docs/AB-PARITY-REPORT-2026-12-31-r1.md", "sha256": "c0b4414a9426fab0ca909f9d665506c89f939e5fd3132f6141213bc7c7de9cb1", "locator": "git log entry for the report commit"}, "value": "2832b7346b1ffc7a53eb1b4c8a963e15e2a4d4a3c8cadb4f0132934d62aa7ffa"},
+      "grader": {"type": "exact_match", "expected": "2832b7346b1ffc7a53eb1b4c8a963e15e2a4d4a3c8cadb4f0132934d62aa7ffa"}
+    },
+    {
+      "item_id": "EHCB-r1-KB-08",
+      "task_class": "kanban",
+      "act_id": "act/kb/08",
+      "act_shape": "narrow-repeated",
+      "prompt": "Using docs/AB-PARITY-REPORT-2026-12-31-r1.md (sha256 c0b4414a9426fab0ca909f9d665506c89f939e5fd3132f6141213bc7c7de9cb1) in the eHermes repo: return the root cell task id that closes the decomposition (the card the parity report names as the closure point, not the battery card itself). Answer with the bare task id only.",
+      "oracle": {"source": {"path": "docs/AB-PARITY-REPORT-2026-12-31-r1.md", "sha256": "c0b4414a9426fab0ca909f9d665506c89f939e5fd3132f6141213bc7c7de9cb1", "locator": "root cell citation (t_462f8784 appears once in the report)"}, "value": "t_462f8784"},
+      "grader": {"type": "exact_match", "expected": "t_462f8784"}
+    },
+    {
+      "item_id": "EHCB-r1-KB-09",
+      "task_class": "kanban",
+      "act_id": "act/kb/09",
+      "act_shape": "novel-contested",
+      "prompt": "Using docs/AB-PROTOCOL-2026-12-31-r1.md (sha256 c982da6c17a265a0ecc7019fa3293aa75c1b4a2a529ff4c28a045dc951524323) section 9 clause 8: in at most 120 words, explain the two-signature handover (org:D-148): what is additive, and what must remain a distinct second signature?",
+      "oracle": {"source": {"path": "docs/AB-PROTOCOL-2026-12-31-r1.md", "sha256": "c982da6c17a265a0ecc7019fa3293aa75c1b4a2a529ff4c28a045dc951524323", "locator": "section 9 clause 8"}, "value": null},
+      "grader": {"type": "semantic", "rubric": "Answer must (a) state the quality-acceptance signature is additive, (b) state the cell's operational-acceptance signature is a distinct second signature, (c) state neither substitutes for the other, (d) stay within 120 words.", "audit_label": "sampled-deliberation-tier"}
+    },
+    {
+      "item_id": "EHCB-r1-KB-10",
+      "task_class": "kanban",
+      "act_id": "act/kb/10",
+      "act_shape": "novel-contested",
+      "prompt": "Using docs/AB-PROTOCOL-2026-12-31-r1.md (sha256 c982da6c17a265a0ecc7019fa3293aa75c1b4a2a529ff4c28a045dc951524323) section 6 surface 6: in at most 120 words, explain why the kanban surface is described as the system the decomposition itself runs on, and one implication that has for measuring it.",
+      "oracle": {"source": {"path": "docs/AB-PROTOCOL-2026-12-31-r1.md", "sha256": "c982da6c17a265a0ecc7019fa3293aa75c1b4a2a529ff4c28a045dc951524323", "locator": "section 6 surface 6"}, "value": null},
+      "grader": {"type": "semantic", "rubric": "Answer must (a) state the estate board system is the system the decomposition runs on (self-referential surface), (b) give one sound implication (e.g. campaign rows are themselves kanban-shaped work, or board state must be frozen/pinned to avoid measurement interference), (c) stay within 120 words.", "audit_label": "sampled-deliberation-tier"}
+    }
+  ]
+}

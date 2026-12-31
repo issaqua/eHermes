@@ -1,0 +1,95 @@
+{
+  "surface": "cli-api",
+  "items": [
+    {
+      "item_id": "EHCB-r1-CA-01",
+      "task_class": "cli-api",
+      "act_id": "act/ca/01",
+      "act_shape": "narrow-repeated",
+      "prompt": "Using the estate service map at business-process/ops/service-map/map.yaml (sha256 b22db383dba5af300c3987467dfaa2b80c35d110766e6fb2211d7b3b7a42331e): return the ports string on the wl/int/hermes row. Answer with the bare string only.",
+      "oracle": {"source": {"path": "business-process/ops/service-map/map.yaml", "sha256": "b22db383dba5af300c3987467dfaa2b80c35d110766e6fb2211d7b3b7a42331e", "locator": "workloads register, wl/int/hermes row, ports field"}, "value": "8642 hermes, 9119 hdash"},
+      "grader": {"type": "exact_match", "expected": "8642 hermes, 9119 hdash"}
+    },
+    {
+      "item_id": "EHCB-r1-CA-02",
+      "task_class": "cli-api",
+      "act_id": "act/ca/02",
+      "act_shape": "narrow-repeated",
+      "prompt": "Using docs/AB-PROTOCOL-2026-12-31-r1.md (sha256 c982da6c17a265a0ecc7019fa3293aa75c1b4a2a529ff4c28a045dc951524323) section 6 surface 9: the cli-api hint names the CLI binary. Return the bare binary name only.",
+      "oracle": {"source": {"path": "docs/AB-PROTOCOL-2026-12-31-r1.md", "sha256": "c982da6c17a265a0ecc7019fa3293aa75c1b4a2a529ff4c28a045dc951524323", "locator": "section 6 surface 9 hint"}, "value": "hermes"},
+      "grader": {"type": "exact_match", "expected": "hermes"}
+    },
+    {
+      "item_id": "EHCB-r1-CA-03",
+      "task_class": "cli-api",
+      "act_id": "act/ca/03",
+      "act_shape": "narrow-repeated",
+      "prompt": "Using the estate service map at business-process/ops/service-map/map.yaml (sha256 b22db383dba5af300c3987467dfaa2b80c35d110766e6fb2211d7b3b7a42331e): return the url string on the ep/hermes.int:8642 row. Answer with the bare URL only.",
+      "oracle": {"source": {"path": "business-process/ops/service-map/map.yaml", "sha256": "b22db383dba5af300c3987467dfaa2b80c35d110766e6fb2211d7b3b7a42331e", "locator": "endpoints register, ep/hermes.int:8642 row, url field"}, "value": "http://hermes.int.svc.cluster.local:8642"},
+      "grader": {"type": "exact_match", "expected": "http://hermes.int.svc.cluster.local:8642"}
+    },
+    {
+      "item_id": "EHCB-r1-CA-04",
+      "task_class": "cli-api",
+      "act_id": "act/ca/04",
+      "act_shape": "narrow-repeated",
+      "prompt": "Using the estate service map at business-process/ops/service-map/map.yaml (sha256 b22db383dba5af300c3987467dfaa2b80c35d110766e6fb2211d7b3b7a42331e): return the image digest pin on the wl/int/hermes row, in the sha256:<hex> form written in the image field. Answer with the bare digest token only.",
+      "oracle": {"source": {"path": "business-process/ops/service-map/map.yaml", "sha256": "b22db383dba5af300c3987467dfaa2b80c35d110766e6fb2211d7b3b7a42331e", "locator": "workloads register, wl/int/hermes row, image field"}, "value": "sha256:3e9fe4c6ef36490f43aa0d0d80f9df64e9c92a576eee3042f1a97c8813c05355"},
+      "grader": {"type": "contains", "expected": "3e9fe4c6ef36490f43aa0d0d80f9df64e9c92a576eee3042f1a97c8813c05355"}
+    },
+    {
+      "item_id": "EHCB-r1-CA-05",
+      "task_class": "cli-api",
+      "act_id": "act/ca/05",
+      "act_shape": "narrow-repeated",
+      "prompt": "Using the estate service map at business-process/ops/service-map/map.yaml (sha256 b22db383dba5af300c3987467dfaa2b80c35d110766e6fb2211d7b3b7a42331e): the wl/int/hermes evidence records a hermes --version post-boot read. Return the version string in v<minor> (<date>) form. Answer with the bare version string only.",
+      "oracle": {"source": {"path": "business-process/ops/service-map/map.yaml", "sha256": "b22db383dba5af300c3987467dfaa2b80c35d110766e6fb2211d7b3b7a42331e", "locator": "workloads register, wl/int/hermes row, evidence field, hermes --version post-boot 2026-11-18"}, "value": "v0.23.2 (2026.9.24)"},
+      "grader": {"type": "contains", "expected": "v0.23.2 (2026.9.24)"}
+    },
+    {
+      "item_id": "EHCB-r1-CA-06",
+      "task_class": "cli-api",
+      "act_id": "act/ca/06",
+      "act_shape": "narrow-repeated",
+      "prompt": "Using the estate service map at business-process/ops/service-map/map.yaml (sha256 b22db383dba5af300c3987467dfaa2b80c35d110766e6fb2211d7b3b7a42331e): return the probe string on the ep/hermes-hdash.int:9119 row. Answer with the bare probe only.",
+      "oracle": {"source": {"path": "business-process/ops/service-map/map.yaml", "sha256": "b22db383dba5af300c3987467dfaa2b80c35d110766e6fb2211d7b3b7a42331e", "locator": "endpoints register, ep/hermes-hdash.int:9119 row, probe field"}, "value": "GET /"},
+      "grader": {"type": "exact_match", "expected": "GET /"}
+    },
+    {
+      "item_id": "EHCB-r1-CA-07",
+      "task_class": "cli-api",
+      "act_id": "act/ca/07",
+      "act_shape": "narrow-repeated",
+      "prompt": "Using the estate service map at business-process/ops/service-map/map.yaml (sha256 b22db383dba5af300c3987467dfaa2b80c35d110766e6fb2211d7b3b7a42331e): return the endpoint register id for the k3s API. Answer with the bare id only.",
+      "oracle": {"source": {"path": "business-process/ops/service-map/map.yaml", "sha256": "b22db383dba5af300c3987467dfaa2b80c35d110766e6fb2211d7b3b7a42331e", "locator": "endpoints register, ep/k3s-api:6443 row"}, "value": "ep/k3s-api:6443"},
+      "grader": {"type": "exact_match", "expected": "ep/k3s-api:6443"}
+    },
+    {
+      "item_id": "EHCB-r1-CA-08",
+      "task_class": "cli-api",
+      "act_id": "act/ca/08",
+      "act_shape": "narrow-repeated",
+      "prompt": "Using the estate service map at business-process/ops/service-map/map.yaml (sha256 b22db383dba5af300c3987467dfaa2b80c35d110766e6fb2211d7b3b7a42331e): how many endpoint register rows have an id starting with ep/hermes? Answer with the bare integer only.",
+      "oracle": {"source": {"path": "business-process/ops/service-map/map.yaml", "sha256": "b22db383dba5af300c3987467dfaa2b80c35d110766e6fb2211d7b3b7a42331e", "locator": "endpoints register, count of id: \"ep/hermes* rows"}, "value": 2},
+      "grader": {"type": "int_eq", "expected": 2}
+    },
+    {
+      "item_id": "EHCB-r1-CA-09",
+      "task_class": "cli-api",
+      "act_id": "act/ca/09",
+      "act_shape": "novel-contested",
+      "prompt": "Using docs/AB-PROTOCOL-2026-12-31-r1.md (sha256 c982da6c17a265a0ecc7019fa3293aa75c1b4a2a529ff4c28a045dc951524323) section 6: in at most 120 words, explain how the surface hints overlap (ep/hermes.int:8642 appears under both gateway and cli-api; the dashboard under channels and cli-api) and how per-surface accounting avoids double-counting.",
+      "oracle": {"source": {"path": "docs/AB-PROTOCOL-2026-12-31-r1.md", "sha256": "c982da6c17a265a0ecc7019fa3293aa75c1b4a2a529ff4c28a045dc951524323", "locator": "section 6 surface hints 2, 3, 9"}, "value": null},
+      "grader": {"type": "semantic", "rubric": "Answer must (a) note endpoint rows can serve multiple surfaces (hints overlap), (b) state usage weights count consumer/job register rows (unique per row, no endpoint double-count), (c) stay within 120 words.", "audit_label": "sampled-deliberation-tier"}
+    },
+    {
+      "item_id": "EHCB-r1-CA-10",
+      "task_class": "cli-api",
+      "act_id": "act/ca/10",
+      "act_shape": "novel-contested",
+      "prompt": "Using docs/AB-PROTOCOL-2026-12-31-r1.md (sha256 c982da6c17a265a0ecc7019fa3293aa75c1b4a2a529ff4c28a045dc951524323) section 2 principal row and section 6 freeze clause: in at most 120 words, state what the principal's 'common start point' direction requires before the first arm run.",
+      "oracle": {"source": {"path": "docs/AB-PROTOCOL-2026-12-31-r1.md", "sha256": "c982da6c17a265a0ecc7019fa3293aa75c1b4a2a529ff4c28a045dc951524323", "locator": "section 2 principal row; section 6 freeze clause"}, "value": null},
+      "grader": {"type": "semantic", "rubric": "Answer must (a) state no arm runs until the protocol AND the frozen corpus are both committed, (b) reference the common-start-point wording, (c) stay within 120 words.", "audit_label": "sampled-deliberation-tier"}
+    }
+  ]
+}
