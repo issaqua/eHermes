@@ -218,7 +218,7 @@ handle_status(S, 200, Headers, Rest, Stream, _Opts, T0, Timeout) ->
     Chunked = is_chunked(Headers),
     case Stream andalso is_sse(CT) of
         true ->
-            stream_loop(S, <<>>, Chunked, stream_state(), T0, Timeout);
+            stream_loop(S, <<>>, <<>>, Chunked, stream_state(), T0, Timeout);
         false ->
             case read_body(S, Rest, Headers, Timeout) of
                 {ok, Full} ->
@@ -360,30 +360,34 @@ stream_state() ->
     #{content => <<>>, ttft => undefined, usage => undefined,
       finish => undefined, done => false, tool_calls => #{}}.
 
-stream_loop(S, Buf, ChunkMode, St, T0, Timeout) ->
+%% Chunk-framing buffer and SSE buffer are threaded SEPARATELY (measured
+%% 2026-12-31, campaign prep): mixing chunk framing bytes into the SSE buffer
+%% and feeding the normalized SSE remainder back to next_chunk desynced the
+%% size-line parser -> intermittent {bad_chunk_framing} (CR-13 r2).
+stream_loop(S, FramingBuf, SseBuf, ChunkMode, St, T0, Timeout) ->
     case maps:get(done, St) of
         true ->
             finish_stream(St, T0);
         false ->
             case ChunkMode of
                 true ->
-                    case next_chunk(S, Buf, Timeout) of
-                        {ok, Data, Buf2, finished} ->
-                            consume(<<Data/binary, Buf2/binary>>, S, true,
-                                    false, St, T0, Timeout);
-                        {ok, Data, Buf2, continue} ->
-                            consume(<<Data/binary, Buf2/binary>>, S, true,
-                                    false, St, T0, Timeout);
+                    case next_chunk(S, FramingBuf, Timeout) of
+                        {ok, Data, FramingBuf2, finished} ->
+                            consume(<<SseBuf/binary, Data/binary>>, S, true,
+                                    FramingBuf2, true, St, T0, Timeout);
+                        {ok, Data, FramingBuf2, continue} ->
+                            consume(<<SseBuf/binary, Data/binary>>, S, true,
+                                    FramingBuf2, false, St, T0, Timeout);
                         {error, R} ->
                             {error, {stream_failed, R}}
                     end;
                 false ->
                     case recv(S, Timeout) of
                         {ok, Data} ->
-                            consume(<<Buf/binary, Data/binary>>, S, false,
-                                    false, St, T0, Timeout);
+                            consume(<<SseBuf/binary, Data/binary>>, S, false,
+                                    <<>>, false, St, T0, Timeout);
                         {error, closed} ->
-                            consume(Buf, S, false, true, St, T0, Timeout);
+                            consume(SseBuf, S, false, <<>>, true, St, T0, Timeout);
                         {error, R} ->
                             {error, {stream_failed, R}}
                     end
@@ -392,7 +396,7 @@ stream_loop(S, Buf, ChunkMode, St, T0, Timeout) ->
 
 %% Consume buffered bytes as SSE events; loop until done, closed, or
 %% more bytes are needed.
-consume(Buf, S, ChunkMode, Closed, St, T0, Timeout) ->
+consume(Buf, S, ChunkMode, FramingBuf, Closed, St, T0, Timeout) ->
     Norm = binary:replace(Buf, <<"\r\n">>, <<"\n">>, [global]),
     case split_events(Norm) of
         {events, Evs, Rest} ->
@@ -405,9 +409,9 @@ consume(Buf, S, ChunkMode, Closed, St, T0, Timeout) ->
                 false ->
                     case ChunkMode of
                         true ->
-                            stream_loop(S, Rest, true, St2, T0, Timeout);
+                            stream_loop(S, FramingBuf, Rest, true, St2, T0, Timeout);
                         false ->
-                            stream_loop(S, Rest, false, St2, T0, Timeout)
+                            stream_loop(S, <<>>, Rest, false, St2, T0, Timeout)
                     end
             end;
         {incomplete, _} ->
@@ -415,7 +419,7 @@ consume(Buf, S, ChunkMode, Closed, St, T0, Timeout) ->
                 true ->
                     finish_stream(St, T0);
                 false ->
-                    stream_loop(S, Buf, ChunkMode, St, T0, Timeout)
+                    stream_loop(S, FramingBuf, Buf, ChunkMode, St, T0, Timeout)
             end
     end.
 
