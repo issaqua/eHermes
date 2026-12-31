@@ -10,7 +10,7 @@ external and separate from the deterministic suite (settled family clause, both 
 
 | Family | Scope | Examples (post-build) |
 |---|---|---|
-| chaos | fault injection against a live cluster: node kill mid-write, replica detach during commit, network partition, stale-disc-copy rejoin collapse (the 2026-11-12 measured failure mode), crash-restart of any of the ten subtrees | kill -9 a Mnesia node mid-transaction; verify acked writes reconcile via the Git mirror; partition minority and assert writes are refused, not silently accepted |
+| chaos | fault injection against a live cluster: node kill mid-write, replica detach during commit, network partition, stale-epoch rejoin refusal (storage doc §4.2 — the deterministic suite covers only the fence-issue half, FW-2), stale-disc-copy rejoin collapse (the 2026-11-12 measured failure mode, F2/F3/F4), TB-2/F27 kill-mid-write claims+row atomicity, crash-restart of any of the ten subtrees | kill -9 a Mnesia node mid-transaction; verify acked writes reconcile via the Git mirror; partition minority and assert writes are refused, not silently accepted; rejoin a fenced node with a stale epoch and assert {error, epoch_fence}, never a merge |
 | malice | adversarial inputs against the service surface: forged epochs, oversized/malformed rows, claim-squatting (pre-planting claim keys), catalog sha-pin tampering, env/scope escape attempts (HX001/HX002 leak class), unauthorized tool invocation | write with attacker-chosen epoch; claim key collision attempts; profile-scope bleed probes |
 
 ## Separation rules

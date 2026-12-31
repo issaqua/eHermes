@@ -15,15 +15,15 @@ BC-4	behaviour	ADR-0003 row ehermes_store (read/write/claim/health; Mnesia fail-
 BC-5	behaviour	ADR-0003 row ehermes_job (run/1, schedule/0; ONE scheduler process invariant)	static
 BC-6	behaviour	ADR-0003 row ehermes_plugin (register/1; Erlang module form + catalog sha pins)	static
 BC-7	behaviour	ADR-0003 decision (six behaviours; no seventh extension point without an ADR)	static
-FW-1	fail-closed	ADR-0006 write-path rule 1 (write refused unless N replicas attached AND active; {error,{replicas_below_N,Attached,Active}})	dynamic
-FW-2	fail-closed	ADR-0006 write-path rule 2 (epoch fence: stale-epoch rejoin rejected, never merged; {error,epoch_fence})	dynamic
-UI-1	uuidv7	ADR-0006 write-path rule 3 (global ids uuidv7; monotonicity + partition safety)	dynamic
-UI-2	uuidv7	ADR-0006 write-path rule 3 (hand-rolled hex monotonic ids forbidden in spec and suite checks)	static
-CT-1	claims	ADR-0006 write-path rule 4 (id-keyed claims table written in the same transaction as the row it claims)	dynamic
-CT-2	claims	ADR-0006 write-path rule 5 (v1 table floor: sessions, messages, jobs, kanban_boards, kanban_cards, claims, kv_config, epoch_state)	static
-CT-3	claims	ADR-0006 write-path rule 4 (no DDL anywhere relies on unique secondary indexes)	static
-RP-1	probes	ADR-0006 write-path rule 6 (health exposes per-node where_to_write/where_to_commit plus row digests)	dynamic
-RP-2	probes	ADR-0006 write-path rule 7 + ADR-0002 rule 5 (probes read-only; no schema-mutating introspection; cached state only)	dynamic
+FW-1	fail-closed	ADR-0006 write-path rule 1 + storage doc §4.1/§4.2 (write refused unless N replicas attached AND active; {error,{replicas_below_N,Attached,Active}}; refusal by the service, in-transaction gate)	dynamic
+FW-2	fail-closed	ADR-0006 write-path rule 2 + storage doc §4.2/§6.3/TB-5 (epoch fence: fence issues fresh epoch and persists; stale-epoch rejoin rejected never merged — rejoin half is the external chaos family)	dynamic
+UI-1	uuidv7	ADR-0006 write-path rule 3 + storage doc §5/§11 (new_id/0 → 16-byte uuidv7 binary <<Ts:48,7:4,...>>; ts-prefix non-decreasing — ordering tested per F14, not just length)	dynamic
+UI-2	uuidv7	ADR-0006 write-path rule 3 + storage doc §5 (hand-rolled hex monotonic ids forbidden in spec and suite checks; F14 trap class)	static
+CT-1	claims	ADR-0006 write-path rule 4 + storage doc §3.5/§11/TB-2 (claim/4 → ok | {error,already_claimed}; id-keyed claims tuple {Scope,Kind,Key}; abort atomicity of claims+row is the external chaos family)	dynamic
+CT-2	claims	ADR-0006 write-path rule 5 + storage doc §3 (v1 table floor: sessions, messages, jobs, kanban_boards, kanban_cards, claims, kv_config, epoch_state — floor not ceiling)	static
+CT-3	claims	ADR-0006 write-path rule 4 + storage doc §3 index inventory (no DDL anywhere relies on unique secondary indexes; uniqueness lives exclusively in claims)	static
+RP-1	probes	ADR-0006 write-path rule 6 + storage doc §6.1/§11 (health_snapshot/0 map exposes per-node where_to_write/where_to_commit + digest heads)	dynamic
+RP-2	probes	ADR-0006 write-path rule 7 + ADR-0002 rule 5 + storage doc §6.1/TB-4 (probes read-only, cached state only; no table_info(records,status)-class introspection; schema unmutated under probe load)	dynamic
 PM-1	parity	design doc §4 inventory + ADR-0003 consequences (parity-map artifact names implemented module per convert/change row)	static
 PM-2	parity	ADR-0004 rule 4 + design doc §6 (escalate rows labelled expected-red, never silently dropped)	static
 PM-3	parity	design doc §2 (eight service-map consumer rows con/hermes-main-path, con/hermes-aux-routing, con/hermes-decision-model, con/hermes-web-research, con/hermes-image-gen, con/hermes-arr-skills, con/agent-rbac-sa, con/telegram-notify; map.yaml sha256 b22db383dba5...)	static

@@ -5,16 +5,24 @@
 # parity_scope_source: business-process/ops/service-map/map.yaml @ hermes_agent e7efdffb8ba544201773c3b348f976ccec8d3495, sha256 b22db383dba5af300c3987467dfaa2b80c35d110766e6fb2211d7b3b7a42331e
 # Format: <sha256>  <repo-relative path> (two spaces). gate0_verify checks cite-time vs run-time.
 # This file's own sha256 is recorded on kanban t_fdf417fb (cite comment + completion metadata) — NOT inside this file.
-# Suite bytes (r1):
-332970aa386b019ae13930c64e56faf6536ea2e4f7ed9e8c6cb406fcb1b4d6ae  qa/ACC-EHERMES-001/README.md
-ae2df1d815f8e9f1e27ad832015f8f56e17527c51cc10b213851d35e706717e4  qa/ACC-EHERMES-001/checks.tsv
+# QUALITY-LANE EDIT ROW (cause, 2026-12-31, pre-citation): the Mnesia storage design doc landed at
+#   a269897 DURING authoring (after the initial pin at 3d6685b-era bytes, committed a5406ea); its §11
+#   fixes the ratified ehermes_store callback names (write/3, read/2, claim/4, new_id/0 16-byte binary,
+#   health_snapshot/0, fence/1). Dynamic contract + BC-4 callbacks + CT-3 pattern + FW/UI/CT/RP clause
+#   cites aligned to §11/§4/§5/§3; storage doc added as pinned trace source. No verdict was ever
+#   issued against the pre-edit bytes (build leg had not fired); this is authoring-lane alignment,
+#   not a mid-build re-pin. Fresh digests below.
+# Suite bytes (r1, post-alignment):
+199a2d9c49b49bdeff82bc3d7feb771f63152780f704c801286ac1ba3924855e  qa/ACC-EHERMES-001/README.md
+1d267052178c7f9fa59f188787419213332bc0ca4e0bd924f63e509015dfa4aa  qa/ACC-EHERMES-001/checks.tsv
 185249d52b9f8cfcd3f8e1090233765b8f56634e7156fc7a76d6c61cbc4dbd0b  qa/ACC-EHERMES-001/verdict.sh
-596e617eff8dd7273640b5dfc63e317edf3c6b398eafff6ad0ba1e986f3a3e9b  qa/ACC-EHERMES-001/run_suite.sh
+75a6a323af6a763e380f9359c4127cb039f7a8f47d7d5cb184ade63ea1f853ab  qa/ACC-EHERMES-001/run_suite.sh
 b87101bca51e3fa891f54811b215d6598c001f5201d85e4e94195aff1a02bc30  qa/ACC-EHERMES-001/prove_red.sh
-023636c1c9f23f92b4b1812ce31a8e6deafff3966bca7011e1d86c05079eb81e  qa/ACC-EHERMES-001/dynamic/store_contract.escript
-844f9b759cdeda058fb0d17d2d9f9928a59300c50d459d25564cc2949a935c3e  qa/EXTERNAL-CHAOS-MALICE/MANIFEST.md
+893a3f05bc69f27b5efb6492c5e77de913a5fc52d6c1321eb1e04001170cc6ae  qa/ACC-EHERMES-001/dynamic/store_contract.escript
+260093f4e691986cb95dbacef80f80956a9a22336dea7dda5e41477e4d9907d1  qa/EXTERNAL-CHAOS-MALICE/MANIFEST.md
 65d5fe84d49988eb17d19d295ef7a284417923d3d71950ca6c5843cd7d0b41f2  qa/EXTERNAL-CHAOS-MALICE/run_external.sh
-# Source-document bytes at the architecture commit (trace sources; drift here is an architecture change, re-pin via quality lane with cause):
+# Source-document bytes (trace sources; drift here is an architecture/storage-design change —
+# re-pin via quality lane with cause, never silent):
 3c99f6554d1c9bc48df73206bef538cdef35fc79d662f0e2271658d4ff2c4c18  docs/architecture/ehermes-architecture-2026-12-31.md
 2184101398f1f8bcdd18791909cc1f45c4296eab96de42d466dfbc70b0a20f63  docs/adr/ADR-0001-ratify-upstream-pin-v1.1.2.md
 e93ef13bbaddfa7df5c93195ef1946b14ff4c38c52f576d76a5b0c4c1003578d  docs/adr/ADR-0002-otp-application-and-supervision-tree.md
@@ -22,3 +30,4 @@ e93ef13bbaddfa7df5c93195ef1946b14ff4c38c52f576d76a5b0c4c1003578d  docs/adr/ADR-0
 5478c58975a590c51e7bf9024d321e6dab3eb5de16ac4c4bb9fb24f2e0280498  docs/adr/ADR-0004-no-python-boundary.md
 622f0e21275cc094defb2ba6b41b5f58523251758617d6a17fc7510460af4dec  docs/adr/ADR-0005-standards-conformance.md
 89e0d885b4c597ad3165ed94b5b1f53658c4f9afaf025de1e1c15f1775d0c228  docs/adr/ADR-0006-storage-and-acceptance-interfaces.md
+3fed7e245ef750c5612dea295b7bebbb30ba4902bce02ea28bf0cbd067bc2202  docs/design/storage-mnesia-2026-12-31.md

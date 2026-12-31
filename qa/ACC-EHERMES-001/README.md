@@ -18,11 +18,11 @@ cannot carry its own digest.
 **Sources (never builder-reported behaviour):**
 - `docs/architecture/ehermes-architecture-2026-12-31.md` @ issaqua/eHermes `3d6685b` (design doc; §2 parity scope from service-map consumers, §4 capability inventory)
 - `docs/adr/ADR-0001..0006` @ same commit (ADR-0006 = storage + acceptance interface contract)
+- `docs/design/storage-mnesia-2026-12-31.md` @ `a269897` (Mnesia storage design, t_5983e246 — §3 schema, §4 fail-closed gate, §5 uuidv7, §6 durability/alarm, §11 ratified callback names; landed during authoring, digest pinned in pins.txt)
 - estate service map `business-process/ops/service-map/map.yaml` @ hermes_agent `e7efdffb8ba5`, sha256 `b22db383dba5af300c3987467dfaa2b80c35d110766e6fb2211d7b3b7a42331e` (parity scope measured from the map, per principal ruling 2026-12-31)
-- The Mnesia storage design doc (t_5983e246) lands **after** this suite by design; its contract
-  is ADR-0006's rule numbers, which this suite traces to. When the storage doc lands, checks
-  re-trace to its rule ids only if ADR-0006 is superseded by a new numbered ADR (then both
-  legs re-pin — never a silent edit here).
+- Check traces cite ADR-0006 rule numbers AND the storage-doc section encoding them. If a later
+  ADR supersedes ADR-0006 semantics, both legs re-pin to the superseding record — never a
+  silent edit here.
 
 ## Check families and trace (full clause per row in `checks.tsv`)
 
@@ -55,17 +55,22 @@ check flips the verdict, intact control stays PASS). Exit 0 iff every broken inp
 
 ## Test contract the build leg must expose (names fixed NOW, pre-build)
 
-ADR-0006 fixes module/behaviour/table/endpoint names; the dynamic checks additionally require
-these `ehermes_store` hooks so acceptance can exercise rules 1–7 without builder internals:
+ADR-0006 fixes module/behaviour/table/endpoint names; the storage design doc
+(`docs/design/storage-mnesia-2026-12-31.md` §11, landed a269897) fixes the `ehermes_store`
+callback bytes the dynamic checks compile against:
 
-- `write(Table, Key, Value)` → rule-1 shape `{ok, Epoch} | {error, {replicas_below_N, Attached, Active}} | {error, epoch_fence}`; `Key = undefined` ⇒ service assigns a uuidv7 id.
-- `write(Table, Key, Value, Epoch)` — explicit-epoch form for fence testing (rule 2).
-- `current_epoch/0` → integer.
-- `new_id/0` → uuidv7 (binary or string; 32 hex after dash strip).
-- `claim_write(ClaimId, Table, {Key, Value})` → `{ok}` commits row + id-keyed claims row in ONE transaction; duplicate `ClaimId` ⇒ `{error, claim_conflict}` with **no partial row** (rule 4).
-- `read(Table, Key)` → value or `{error, not_found}`.
-- `health/0` → map/proplist with `where_to_write`, `where_to_commit`, row-digest keys (rule 6).
+- `write(Table, Key, Value)` → `{ok, Epoch} | {error, {replicas_below_N, Attached, Active}} | {error, epoch_fence}` (rule 1; refusal by the service, in-transaction gate §4.1 — never caller pre-checks).
+- `read(Table, Key)` → `{ok, term()} | not_found`.
+- `claim(Scope, Kind, Key, Claimant)` → `ok | {error, already_claimed}` (rule 4; claims tuple key `{Scope,Kind,Key}` §3.5, written same-transaction as the row it claims, TB-2).
+- `new_id()` → 16-byte uuidv7 binary `<<Ts:48, 7:4, ...>>` (§5; hand-rolled — the `uuid` module is ABSENT on the pinned build; F13).
+- `health_snapshot()` → map with `where_to_write`, `where_to_commit`, digest heads (§6.1; cached state only, rule 7).
+- `fence(Reason)` → `{ok, Epoch}` (operator, §6.3 step 1 — FW-2 calls this on the disposable target; it bumps `epoch_state` by design).
 - Live tree queryable: `supervisor:which_children(ehr_root_sup)` exposes the ten ADR-0002 subtrees.
+
+**Target topology:** FW-1 requires the refusal path to be exercisable — run dynamic checks
+against a **single-node disposable** target (attached < floor N). A topology where
+attached >= floor makes FW-1 FAIL by design (no silent pass); degraded-cluster refusal is
+the external chaos family's job.
 
 Any divergence (undef, bad arity, unexpected shape) is a loud FAIL row — divergence between
 implemented behaviour and a rule is a **change request to project-engineer, not a local fix**

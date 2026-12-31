@@ -171,7 +171,7 @@ st_ct2() {
 st_ct3() {
   if ! has_src; then emit CT-3 "$(fam CT-3)" FAIL "no schema to scan (pre-build)"; return; fi
   local hits
-  hits=$(grep -rnE 'unique_index|\{[[:space:]]*unique' "$REPO_ROOT/src" 2>/dev/null)
+  hits=$(grep -rnE 'unique_index|add_table_index\([^)]*unique|\{[[:space:]]*unique' "$REPO_ROOT/src" 2>/dev/null)
   if [ -z "$hits" ]; then emit CT-3 "$(fam CT-3)" PASS "no unique secondary index in DDL"; else
     emit CT-3 "$(fam CT-3)" FAIL "unique secondary index found (forbidden by ADR-0006 rule 4): $hits"; fi
 }
@@ -278,7 +278,7 @@ if [ "$MODE" = "dynamic" ]; then run_dynamic; else
   st_bc BC-1 ehermes_tool schema/0 execute/2 check/0
   st_bc BC-2 ehermes_channel connect/1 handle_in/2 send/2
   st_bc BC-3 ehermes_model chat/2
-  st_bc BC-4 ehermes_store read/2 write/3 claim/2 health/0
+  st_bc BC-4 ehermes_store write/3 read/2 claim/4 health_snapshot/0
   st_bc BC-5 ehermes_job run/1 schedule/0
   st_bc BC-6 ehermes_plugin register/1
   st_bc7; st_ui2; st_ct2; st_ct3
