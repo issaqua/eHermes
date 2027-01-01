@@ -72,6 +72,20 @@ handle_call({ingest, Profile, Envelope}, _From, State) ->
 handle_call(_Request, _From, State) ->
     {reply, {error, unknown_call}, State}.
 
+%% CHG-2026-1216-01 Q1 fold (spec t_fa98aff8 §4 R1-R8; kanban t_851fee46):
+%% the prompt-receipt seam (do_ingest) carries the certified receipt-timeout
+%% semantics upstream turn_facade_lease.py::refresh_tick proved over
+%% 793 unanswered receipts / 7 d: an unanswered prompt receipt proves the
+%% request was SENT and went UNANSWERED — it says nothing about lease
+%% ownership, so it is retryable within lease headroom (R2 gate:
+%% E + S + M < B, fixed slice, no backoff/jitter per R4), NOT a hard turn
+%% interrupt. Proven loss (epoch fence on the session row, or dead session
+%% at the seam — R3/R5-I1) stays terminal and is NEVER retried (guard C3).
+%% Unclassifiable failures fail closed into the pre-existing
+%% session_call_failed shape byte-for-byte + S5 (R3; census continuity).
+%% Telemetry (R6/R7): one span per attempt at this single chokepoint
+%% (ehr_exec campaign facade + kanban run_prompt hook both enter here),
+%% probe start idempotent, original error returned unchanged (I3).
 do_ingest(Profile, Envelope, State) ->
     #{session_tab := ST, channel_tab := CT} = State,
     SessionId = session_id_of(Envelope),
@@ -79,7 +93,8 @@ do_ingest(Profile, Envelope, State) ->
         {ok, Pid} ->
             Messages = envelope_messages(Envelope),
             CallOpts = call_opts(Envelope),
-            try ehr_session_worker:prompt(Pid, Messages, CallOpts) of
+            Budget = budget_ms(CallOpts),
+            case receipt_turn(Pid, Messages, CallOpts, Budget, SessionId) of
                 {ok, Result} ->
                     _ = set_status(Profile),
                     ChannelOutcome = channel_outcome(CT, Profile, Envelope,
@@ -89,13 +104,196 @@ do_ingest(Profile, Envelope, State) ->
                     {reply, {ok, Result#{ingress => Ingress}}, State};
                 {error, R} ->
                     {reply, {error, R}, State}
-            catch
-                E:C ->
-                    {reply, {error, {session_call_failed, E, C}}, State}
             end;
         {error, R} ->
             {reply, {error, {session_start_failed, R}}, State}
     end.
+
+%% R6 order: (1) start lag probe idempotent; (2) monotonic start;
+%% (3) prompt call with the R2/R3 retry chain; (4) one span per attempt;
+%% (5) original error returned unchanged. The wrapper never changes an
+%% outcome (upstream docstring contract).
+-spec receipt_turn(pid(), [map()], map(), pos_integer(), binary())
+    -> {ok, map()} | {error, term()}.
+receipt_turn(Pid, Messages, CallOpts, Budget, SessionId) ->
+    _ = ehr_receipt_telemetry:start_probe(),
+    T0 = erlang:monotonic_time(milli_seconds),
+    receipt_attempt(Pid, Messages, CallOpts, Budget, T0, SessionId, 1).
+
+receipt_attempt(Pid, Messages, CallOpts, Budget, T0, SessionId, Attempt) ->
+    %% R2 attempt timeout: every attempt runs with min(S, B) — upstream's
+    %% bounded reply wait is likewise not the TTL itself.
+    CallTimeout = erlang:min(ehr_receipt_timeout:slice_ms(), Budget),
+    TryOpts = CallOpts#{timeout_ms => CallTimeout},
+    TStart = erlang:monotonic_time(milli_seconds),
+    case prompt_call(Pid, Messages, TryOpts) of
+        {ok, Result} ->
+            _ = ehr_receipt_telemetry:record_span(SessionId, ok,
+                                                  elapsed_s(TStart), null),
+            {ok, Result};
+        %% Value error from the callee (provider/model/floor refusal,
+        %% unknown_call): never the prompt-seam timeout shape — passed
+        %% through unchanged, never retried at this seam (C6 analogue:
+        %% generic timeouts fail closed; classification is NOT widened).
+        {error, R} ->
+            _ = ehr_receipt_telemetry:record_span(SessionId, error,
+                                                  elapsed_s(TStart), R),
+            {error, R};
+        {exit, E, C} ->
+            classify_seam_exit(E, C, Pid, Messages, CallOpts, Budget, T0,
+                                SessionId, Attempt, elapsed_s(TStart))
+    end.
+
+classify_seam_exit(E, C, Pid, Messages, CallOpts, Budget, T0, SessionId,
+                    Attempt, ElapsedS) ->
+    _ = ehr_receipt_telemetry:record_span(SessionId, error, ElapsedS, E),
+    %% OTP-29 measured (q_probe_deadcall 2027-01-01): a seam exit arrives as
+    %% a bare exit SIGNAL — catch E:C binds E=exit, C=Reason. The seam-shape
+    %% predicates classify the REASON, not the signal wrapper; the pre-existing
+    %% {session_call_failed, E, C} reply shape keeps the raw pair byte-for-byte.
+    Reason = case E of
+                 exit -> C;
+                 _ -> E
+             end,
+    case ehr_receipt_timeout:is_prompt_receipt_timeout_exit(Reason, Pid) of
+        true ->
+            receipt_timeout_branch(Pid, Messages, CallOpts, Budget, T0,
+                                    SessionId, Attempt);
+        false ->
+            case is_prompt_dead_exit(Reason, Pid) of
+                true ->
+                    %% R3 dead-session clause: noproc at the prompt seam is
+                    %% an unresolvable session — terminal proven loss,
+                    %% never retried (measured on OTP 29: dead plain-process
+                    %% call exits {noproc,{gen_server,call,[Pid,Msg,T]}}
+                    %% in 0 ms; q_probe_deadcall 2027-01-01).
+                    log_receipt_s4(SessionId),
+                    {error, {proven_lease_loss, SessionId}};
+                false ->
+                    %% R3 unclassifiable terminal: pre-existing shape
+                    %% preserved byte-for-byte + S5 (C5 analogue; the
+                    %% INFRA_LOSS_MARKERS census marker wording must not
+                    %% drift — sibling fold ADR-0007 M2 composition note).
+                    log_receipt_s5(SessionId),
+                    {error, {session_call_failed, E, C}}
+            end
+    end.
+
+%% Measured seam shapes (q_probe_deadcall, OTP 29 build, 2027-01-01):
+%% crash-on-message -> {guard_boom,{gen_server,call,[Pid,{prompt,..},T]}};
+%% dead callee      -> {noproc,{gen_server,call,[Pid,{prompt,..},T]}}.
+%% Only the {timeout,...} shape is receipt-classified (R1 seam binding);
+%% the noproc shape is the dead-session proven-loss proof (R3).
+-spec is_prompt_dead_exit(term(), pid()) -> boolean().
+is_prompt_dead_exit({noproc, {gen_server, call, [Pid, {prompt, _, _}, _]}}, Pid) ->
+    true;
+is_prompt_dead_exit(_, _) ->
+    false.
+
+%% R5-I1 before every retry decision: proven loss first (fence proof,
+%% never retried — guard C3), then the R2 headroom gate. G3 guard pins the
+%% ordering: the gate holds (4000 < 8000) but the fence check must fire
+%% before the first retry.
+-spec receipt_timeout_branch(pid(), [map()], map(), pos_integer(),
+                               non_neg_integer(), binary(), pos_integer())
+    -> {ok, map()} | {error, term()}.
+receipt_timeout_branch(Pid, Messages, CallOpts, Budget, T0, SessionId, Attempt) ->
+    case proven_lease_loss(SessionId, Pid) of
+        true ->
+            log_receipt_s4(SessionId),
+            {error, {proven_lease_loss, SessionId}};
+        false ->
+            ElapsedMs = erlang:monotonic_time(milli_seconds) - T0,
+            case ehr_receipt_timeout:retry_allowed(ElapsedMs,
+                                                   ehr_receipt_timeout:slice_ms(),
+                                                   ehr_receipt_timeout:margin_ms(),
+                                                   Budget) of
+                true ->
+                    %% R4 fixed-slice discipline: attempt k+1 starts
+                    %% immediately at its own min(S,B) timeout; the gate
+                    %% reads elapsed-since-FIRST-start (synchronous analogue
+                    %% of upstream "next scheduled tick at now + interval").
+                    log_receipt_s1(SessionId),
+                    receipt_attempt(Pid, Messages, CallOpts, Budget, T0,
+                                    SessionId, Attempt + 1);
+                false ->
+                    log_receipt_s3(SessionId),
+                    {error, {receipt_authority_exhausted, SessionId}}
+            end
+    end.
+
+%% R3 proof mechanisms (divergence from upstream SQL rowcount-0 stated):
+%% epoch fence on the session row — the row's recorded epoch lagging the
+%% store's current epoch means a successor moved past this row. Liveness is
+%% NOT re-checked here: a callee that exits post-receive surfaces as the
+%% {normal,...} unanswered-receipt shape (guard G2 arithmetic: the gate, not
+%% liveness, decides when no row exists); the genuinely-dead-session proof
+%% is the noproc shape at is_prompt_dead_exit/2 (S4 terminal, never retried).
+%% No row at the seam (ets-only sessions) proves nothing: fail closed into
+%% the gate/unclassifiable path instead.
+-spec proven_lease_loss(binary(), pid()) -> boolean().
+proven_lease_loss(SessionId, _Pid) ->
+    try
+        case ehermes_store:read(sessions, SessionId) of
+            {ok, #session{epoch = RowEpoch}} when is_integer(RowEpoch) ->
+                case ehermes_store:current_epoch() of
+                    CE when is_integer(CE) -> CE > RowEpoch;
+                    _ -> false
+                end;
+            _ -> false
+        end
+    catch
+        _:_ -> false
+    end.
+
+%% R8 signature set — byte-exact eHermes strings (upstream originals pinned
+%% in spec §2.6 for census reference; upstream signatures stay
+%% byte-identical upstream). S1 fires ONLY on an R1-classified receipt
+%% timeout with headroom — never for a non-R1 failure (guard G10 narrowness
+%% closes the t_90c2cc82 signature-assertion gap).
+log_receipt_s1(SessionId) ->
+    error_logger:warning_msg(
+      "ehr_receipt_timeout: unanswered prompt receipt; will retry session=~s",
+      [SessionId]).
+
+log_receipt_s3(SessionId) ->
+    error_logger:warning_msg(
+      "ehr_receipt_timeout: authority exhausted; terminal session=~s",
+      [SessionId]).
+
+log_receipt_s4(SessionId) ->
+    error_logger:warning_msg(
+      "ehr_receipt_timeout: proven loss (epoch fence or dead session); terminal session=~s",
+      [SessionId]).
+
+log_receipt_s5(SessionId) ->
+    error_logger:warning_msg(
+      "ehr_receipt_timeout: unclassifiable failure at receipt seam; terminal session=~s",
+      [SessionId]).
+
+%% The prompt call is the seam's single chokepoint: keep the pre-existing
+%% catch E:C shape byte-for-byte (contract continuity) and classify the
+%% captured exit above.
+prompt_call(Pid, Messages, TryOpts) ->
+    try ehr_session_worker:prompt(Pid, Messages, TryOpts) of
+        R -> R
+    catch
+        E:C -> {exit, E, C}
+    end.
+
+%% Budget = caller timeout_ms (envelope meta / Opts; spec §4 constants
+%% table: authority window per caller, upstream TTL 300 s stays the
+%% renewal-row budget — arithmetic shape preserved, absolute value per
+%% caller). Default 180000 ms mirrors upstream x1000.
+-spec budget_ms(map()) -> pos_integer().
+budget_ms(CallOpts) ->
+    case maps:get(timeout_ms, CallOpts, undefined) of
+        T when is_integer(T), T > 0 -> T;
+        _ -> 180000
+    end.
+
+elapsed_s(TStartMs) ->
+    (erlang:monotonic_time(milli_seconds) - TStartMs) / 1000.0.
 
 call_opts(Envelope) ->
     Base = #{},

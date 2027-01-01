@@ -17,9 +17,15 @@ start_link(SessionId, Profile) ->
 -spec init(list()) -> {ok, map()} | {error, term()}.
 init([SessionId, Profile]) ->
     Now = os:system_time(milli_seconds),
+    %% Receipt-fold correctness (kanban t_851fee46): the initial row must be
+    %% stamped with the CURRENT store epoch, not a hardcoded 1 — a stale row
+    %% epoch after any fence bump makes the receipt seam's proven-loss fence
+    %% comparison (CE > RowEpoch) fire spuriously on fresh sessions. The
+    %% same helper already stamps every later write (prompt telemetry path).
     S = #session{id = SessionId, profile = Profile, persona = undefined,
                  channel = undefined, status = active, lease_node = node(),
-                 epoch = 1, version = 1, created_ms = Now, updated_ms = Now,
+                 epoch = current_epoch_safe(), version = 1,
+                 created_ms = Now, updated_ms = Now,
                  meta = #{}},
     _ = ehermes_store:write(sessions, SessionId, S),
     {ok, #{id => SessionId, session => S, messages => [], seq => 0}}.
