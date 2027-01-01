@@ -83,4 +83,40 @@ git -C /opt/data/repo/eHermes diff --stat 00a9571..HEAD -- src/ test/   # expect
 bash guard-battery-qe/run_parity_rm.sh   # 4 modes; expect 9/19, 13/14, 18/19, 8/14; sole recurring FAIL V3d (F-1)
 ```
 
+## 7. Re-certification at tested commit 07459bf8 (quality-engineer t_b3f0e3db, 2027-01-01)
+
+**Trigger / tested bytes:** F-1 fix landed on `fix/f1-violation-streak` @ `07459bf8` (parent `0ed6c49` == origin main; merge-base verified — branch carries zero foreign-lane commits; doc commit `783023a` docs-only). Certification ran in an isolated detached worktree at the tested commit; the shared worktree HEAD (`0530afc`, carrying unpushed foreign lanes `510da1c` + `0530afc`) was deliberately NOT compiled.
+
+**Bytes hygiene:** fix commit pathspec-audited — touches exactly `src/ehr_kanban.erl` (account_death `violation_retryable` branch), `src/ehr_kanban_accounting.erl` (violation_branch + violation_streak/1 + streak_walk + PROTOCOL_VIOLATION_LIMIT 3 / SCAN_LIMIT 50 measured from upstream base bytes lines 937/940), and `test/infra_exempt_guard.escript` (builder in-tree guard label parity — builder pre-test, not the pinned suite). `git diff 00a9571..07459bf8 -- src/ test/` confined to these 3 files; no ehr_receipt_*/response_contract drift. The derived `ehermes.app` resource excludes exactly the two foreign receipt-lane modules; all 24 registered modules have tested-commit beams.
+
+**Pins re-verified at cite time (2027-01-01T08:47Z):** patch `19a76d2d…9b0b` (2 identical copies), proposed variant `5fb35a85…6719`, base==live-install `a6a29f18…5b0b` (3 identical bytes: patch/base, applycheck, /opt/hermes live install), certified guard suite `0844613f…677` (2 identical copies). Suite pin `bedb5523…1528a`: cite-time == run-time == SUITE-RUNTIME-SHA256 in all four logs; original attachment bytes after runs == pin (authoring lane untouched). No re-pin — suite bytes are correct; the fix supersedes the divergence, not the suite.
+
+**Battery results (canonical run 2027-01-01T08:48:33Z → 08:48:36Z, fresh compile erlc rc=0, 42 beams):**
+
+| Run | mode/exp | Result at 07459bf8 | At 00a9571 (§3) | Gate |
+|---|---|---|---|---|
+| R1 red-prove | prechange/proposed | 10/19 exit 1 | 9/19 exit 1 | not-stuck-green ✓ |
+| R2 base-parity | prechange/base | **14/14 exit 0** | 13/14 exit 1 | card gate ✓ |
+| R3 green | folded/proposed | **19/19 exit 0** | 18/19 exit 1 | card gate ✓ |
+| R4 control | folded/base | 9/14 exit 1 | 8/14 exit 1 | not-stuck-green ✓ |
+
+V3d flipped to PASS in all four modes (got `{[],todo}`) — the certified violation-only streak budget now holds. R1 failure set = 9 exemption-dependent rows only (V1-c1/c4/c5, V2-c1..c5, V5); R4 failure set = 5 exemption-dependent rows (V1b-c1/c2, V2b-c1/c2, V5b); V3d in neither. Counts match the builder discipline runs exactly (r1 10/19, r4 9/14). Exactly one row flips between 00a9571 and 07459bf8 across all four modes — **zero regressions**: every previously-passing row stays PASS.
+
+**Clause-verdict supersession (§4/§5):** clause 5 (non-matching deaths count exactly as before) **FAIL → PASS** at tested commit 07459bf8: protocol-violation deaths now ride the certified violation-only streak budget (limit 3, measured from upstream base bytes line 937), unified counter untouched below budget, card stays retryable — upstream V3d expectation reproduced. Clauses 1–4 remain PASS (all exemption rows green at R3 19/19; kill-switch + cooldown rows green at R2/R4 as before). **Promotion gate: BLOCKED on F-1 (§5) → CLEARED on battery evidence at 07459bf8.** Root closure remains with the orchestrator/principal lane per D-058 — this section signs verification evidence only, additive to the release-manager r1 signature (D-148 two-signature handover).
+
+**Dialyzer gate — NOT RUNNABLE on host today (evidence recorded, NOT claimed passed):** the active OTP prefix `/opt/data/erlang/otp/usr/lib/erlang` carries no dialyzer (no `bin/dialyzer`, no `lib/dialyzer` application; the deb set `/opt/data/erlang/debs` contains no erlang-dialyzer package; no otp-extra checkout, no core.plt, no repo plt/ dir found in scope). The builder-documented harness failures (beam.smp erl-style flag rejection, dialyzer_cl:start/0 missing, dialyzer_options function_clause across every CLI form) are consistent with tool absence / host drift; the parity run's 2026-12-31 build.log success predates the drift. **No dialyzer-clean claim is made for 07459bf8.** Substitutes recorded: erlc rc=0 with zero warnings on the changed surface (2 pre-existing behaviour warnings in ehr_job_prompt.erl / ehr_model.erl — outside the diff); manual typespec-consistency check (death_outcome() extended with `{violation_retryable, pos_integer()}`; record/2 spec unchanged; violation_streak/1 spec present; all call-site arities match definitions). Options for the orchestrator/principal lane: restore the harness as a separate card, or record explicit acceptance of battery-only gate evidence.
+
+**Reproducibility:**
+
+```bash
+# canonical runner mirrors pinned run_battery.sh (sha 5d47e06c…18fb); path substitutions recorded in its header:
+#   REPO -> detached worktree at 07459bf8; BATTERY -> fresh copy of the pinned attachment bytes
+# first attempt 08:47:21Z failed harness setup (worktree has no committed ebin/ -> ehermes.app absent);
+#   make_app.py derives the app resource from tested-commit beams (foreign modules excluded); canonical run follows.
+bash /opt/data/profiles/quality-engineer/cache/scratch/qe-recert-20270101T084820Z/recert_runner.sh
+# expect: R1 10/19 exit1, R2 14/14 exit0, R3 19/19 exit0 (V3d PASS), R4 9/14 exit1; digest pair MATCH
+```
+
+quality-engineer@task/t_b3f0e3db signs this re-certification row (2027-01-01T08:55Z). F-1 change-request lineage: t_0072e146 (landed @ 07459bf8) → this row supersedes the §4 abort trigger by new number; existing rows untouched per ADR-0007 §7.
+
 *End of r1. Amendments ride the quality lane: edit row with cause, re-issue at r2, fresh digest pin.*
