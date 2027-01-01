@@ -37,6 +37,11 @@ set_status(Pid, Status) ->
 %% model (registry id), timeout_ms, max_tool_rounds. Store rows (messages,
 %% telemetry) are best-effort: below the replica floor the fail-closed write
 %% refusal is not an execution failure (protocol S7: durability = Git mirror).
+%% The final-response content passes the response-contract compliance layer
+%% (ehr_response_contract; AB-DIAGNOSIS-EHAB-2026-12-31-r1-r1 section 7):
+%% bare-answer / array-only prompt classes carry the bare extraction value;
+%% ambiguous content passes through unchanged and the strict graders decide.
+%% The applied class is recorded in telemetry counters - never silent.
 -spec prompt(pid(), [map()]) -> {ok, map()} | {error, term()}.
 prompt(Pid, Messages) ->
     prompt(Pid, Messages, #{}).
@@ -68,12 +73,17 @@ handle_call({prompt, Messages, Opts}, _From, State) ->
     Seq0 = maps:get(seq, State, 0),
     case run_rounds(Wire0, Model, MaxRounds, 0) of
         {ok, R, Rounds, WireFinal} ->
-            Content = bin(maps:get(content, R, <<>>)),
+            RawContent = bin(maps:get(content, R, <<>>)),
+            {Content, ContractClass, ContractApplied} =
+                ehr_response_contract:comply(RawContent, UserMsgs),
             TCs = tool_calls_of(R),
             Usage = maps:get(usage, R, #{}),
             Seq1 = persist_turn(S#session.id, Seq0, UserMsgs, Content, TCs,
                                 Usage),
-            Metrics = metrics_of(R, Model),
+            MetricsBase = metrics_of(R, Model),
+            Metrics = MetricsBase#{
+                response_contract_class => ContractClass,
+                response_contract_applied => ContractApplied},
             _ = ehermes_store:write(telemetry, ehermes_store:new_id(),
                                     telemetry_row(S#session.id, Metrics)),
             State2 = State#{messages => WireFinal, seq => Seq1},
