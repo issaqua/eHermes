@@ -27,5 +27,14 @@
                  epoch}).
 -record(skill_usage, {id, skill, invoked_ms, outcome, epoch}).
 -record(gateway_status, {profile, stamp, node, updated_ms}).
+%% CHG-2026-1217-02 fold (ADR-0007 §3): dispatch-side infra-failure
+%% accounting surfaces. Shapes are spec-frozen; writes ride the ADR-0006
+%% journal path unchanged.
+-record(kanban_run, {id, card_id, outcome, claimant, claim_lock, error_text,
+                      fingerprint, infrastructure, infra_signature,
+                      started_ms, ended_ms, epoch}).
+-record(kanban_event, {id, card_id, board_id, kind, outcome, error_text,
+                        fingerprint, infrastructure, infra_signature,
+                        infra_ordinal, sticky, payload, created_ms, epoch}).
 
 -endif.

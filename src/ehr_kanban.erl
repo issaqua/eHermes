@@ -14,7 +14,10 @@ start_link() ->
 
 -spec init(list()) -> {ok, map()}.
 init([]) ->
-    {ok, #{}}.
+    %% CHG-2026-1217-02 fold (ADR-0007 M3): the claim-lock window is bound
+    %% to this gen_server's lifetime — stable across requeues (same window),
+    %% changes on restart (I-1591 post-restart class excluded by S3).
+    {ok, #{window => erlang:unique_integer()}}.
 
 -spec create_board(binary()) -> {ok, binary()} | {error, term()}.
 create_board(Name) when is_binary(Name) ->
@@ -99,7 +102,7 @@ run_prompt(CardId, Opts) when is_binary(CardId), is_map(Opts) ->
     case ehermes_store:read(kanban_cards, CardId) of
         {ok, C} when element(1, C) =:= kanban_card ->
             Claimant = maps:get(claimant, Opts, {kanban, node()}),
-            case claim_card(CardId, Claimant) of
+            case claim_entry(CardId, Claimant, C) of
                 ok ->
                     Prompt = <<(C#kanban_card.title)/binary, "\n",
                                (C#kanban_card.body)/binary>>,
@@ -108,12 +111,16 @@ run_prompt(CardId, Opts) when is_binary(CardId), is_map(Opts) ->
                     Envelope0 = maps:without([claimant, profile], Opts),
                     Envelope = Envelope0#{prompt => Prompt},
                     R = ehr_gateway:ingest(Profile, Envelope),
-                    _ = move_card(CardId,
-                                  case R of
-                                      {ok, _} -> done;
-                                      _ -> error
-                                  end),
-                    R;
+                    case R of
+                        {ok, _} ->
+                            _ = move_card(CardId, done),
+                            R;
+                        {error, _} ->
+                            %% CHG-2026-1217-02 fold (ADR-0007 M6/M10/M11):
+                            %% death accounting decides the card outcome;
+                            %% non-matching deaths keep today's behaviour.
+                            account_death(CardId, C, R)
+                    end;
                 {error, R} ->
                     {error, R}
             end;
@@ -125,7 +132,78 @@ run_prompt(CardId, Opts) when is_binary(CardId), is_map(Opts) ->
 run_prompt(_, _) ->
     {error, bad_args}.
 
+%% CHG-2026-1217-02 fold helpers (ADR-0007 M3/M6/M8).
+
+-spec claim_entry(binary(), term(), tuple()) -> ok | {error, term()}.
+claim_entry(CardId, Claimant, C) ->
+    case claim_card(CardId, Claimant) of
+        ok ->
+            ok;
+        {error, already_claimed} ->
+            %% Same-window re-entry after an exempt requeue (M6): the card
+            %% is retryable and already claimed by this estate surface;
+            %% the claim row rides unchanged (store behaviours untouched).
+            case C#kanban_card.status of
+                todo -> ok;
+                _ -> {error, already_claimed}
+            end;
+        {error, R} ->
+            {error, R}
+    end.
+
+-spec account_death(binary(), tuple(), term()) -> {error, term()}.
+account_death(CardId, C, R) ->
+    Now = os:system_time(milli_seconds),
+    Lock = lock_window(),
+    Text = list_to_binary(io_lib:format("~tp", [R])),
+    Flags = ehr_kanban_accounting:death_flags(Text),
+    Death = #{card_id => CardId,
+              board_id => C#kanban_card.board_id,
+              outcome => crashed,
+              error_text => Text,
+              claim_lock => Lock,
+              loss_claim_lock => Lock,
+              protocol_violation => maps:get(protocol_violation, Flags, false),
+              terminal_provider => false,
+              rate_limited => maps:get(rate_limited, Flags, false)},
+    case ehr_kanban_accounting:record(Death, #{now_ms => Now}) of
+        {exempt_requeue, Sig, Ord} ->
+            %% M6: counter untouched, breaker never trips; M8 guard observes
+            %% cooldown spacing for the next dispatch attempt; card retryable.
+            Guard = ehr_kanban_dispatch:requeue(CardId),
+            _ = move_card(CardId, todo),
+            {error, {infra_requeue,
+                     #{signature => Sig, ordinal => Ord, guard => Guard}, R}};
+        {trip, Kind, Sig} ->
+            %% accounting moved the card blocked (M7 cap / M11 sticky trips).
+            {error, {accounting_trip, Kind, Sig, R}};
+        {uncounted, quota_wall} ->
+            %% M11: quota walls never counted; today's behaviour stands.
+            _ = move_card(CardId, error),
+            {error, R};
+        {counted, retryable} ->
+            _ = move_card(CardId, error),
+            {error, R};
+        {error, _} ->
+            %% accounting failed best-effort: today's behaviour stands.
+            _ = move_card(CardId, error),
+            {error, R}
+    end.
+
+-spec lock_window() -> binary().
+lock_window() ->
+    Host = atom_to_binary(node(), utf8),
+    W = try gen_server:call(ehr_kanban, lock_window, 5000) of
+            W0 when is_integer(W0) -> W0;
+            _ -> erlang:unique_integer()
+        catch
+            _:_ -> erlang:unique_integer()
+        end,
+    <<Host/binary, ":", (integer_to_binary(W))/binary>>.
+
 -spec handle_call(term(), term(), map()) -> {reply, term(), map()}.
+handle_call(lock_window, _From, State) ->
+    {reply, maps:get(window, State, undefined), State};
 handle_call(_Request, _From, State) ->
     {reply, {error, unknown_call}, State}.
 

@@ -16,7 +16,7 @@ Every module row below carries DCS-R1-UNRATIFIED (ADR-0005 rule 2).
 | channels | ehr_gateway (ehermes_channel host), ehermes_channel | convert (channel behaviour + registry; transport adapters over wire) | DCS-R1-UNRATIFIED |
 | tools | ehr_tool, ehr_tool_sup, ehermes_tool | convert (registry + dispatch; tool modules are ehermes_tool plugins) | DCS-R1-UNRATIFIED |
 | cron | ehr_cron, ehr_cron_sup, ehermes_job, ehr_job_prompt | convert (ONE scheduler process invariant; job modules are ehermes_job plugins; ehr_job_prompt executes kv_config prompts via gateway ingress) | DCS-R1-UNRATIFIED |
-| kanban | ehr_kanban, ehr_kanban_sup | convert (boards/cards + claims-table assignment; run_prompt card hook over gateway ingress) | DCS-R1-UNRATIFIED |
+| kanban | ehr_kanban, ehr_kanban_sup, ehr_kanban_accounting, ehr_kanban_config, ehr_kanban_dispatch | convert (boards/cards + claims-table assignment; run_prompt card hook over gateway ingress; CHG-2026-1217-02 dispatch-side infra-failure exemption fold per ADR-0007) | DCS-R1-UNRATIFIED |
 | sessions | ehr_session_sup (simple_one_for_one, temporary), ehr_session_worker | convert (agent-core prompt path: bounded tool rounds, messages + telemetry rows best-effort) | DCS-R1-UNRATIFIED |
 | config | ehr_config, ehr_config_sup | convert (kv_config store-backed) | DCS-R1-UNRATIFIED |
 | model | ehr_model, ehr_model_sup, ehermes_model, ehr_provider_http | convert (registry + config-driven chat dispatch to the wire adapter; provider chat over wire, credentials from estate secret store — unconfigured models fail closed not_configured) | DCS-R1-UNRATIFIED |

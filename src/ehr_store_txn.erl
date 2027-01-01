@@ -15,12 +15,13 @@
 -define(DATA_TABLES,
         [sessions, messages, jobs, kanban_boards, kanban_cards,
          kv_config, telemetry, checkpoints, memory, skill_usage,
-         gateway_status]).
+         gateway_status, kanban_runs, kanban_events]).
 
 -define(ALL_TABLES,
         [sessions, messages, jobs, kanban_boards, kanban_cards,
          claims, kv_config, epoch_state, write_journal, mirror_state,
-         telemetry, checkpoints, memory, skill_usage, gateway_status]).
+         telemetry, checkpoints, memory, skill_usage, gateway_status,
+         kanban_runs, kanban_events]).
 
 -spec start_link() -> {ok, pid()} | ignore | {error, term()}.
 start_link() ->
