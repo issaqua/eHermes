@@ -39,6 +39,15 @@
 -define(MANAGED_WORKER_FAILED, <<"managed_worker_failed">>).
 -define(ATTEMPT_NOTE_PREFIX, <<"managed worker lost: managed_worker_failed">>).
 -define(PROTOCOL_VIOLATION_TEXT, <<"protocol violation">>).
+%% F-1 fold (ADR-0007 §7 change request; kanban t_0072e146): certified
+%% violation-only streak budget. Limit MEASURED from pinned base bytes
+%% /opt/hermes/hermes_cli/kanban_db_dispatch.py line 937
+%% (_PROTOCOL_VIOLATION_FAILURE_LIMIT = 3; sha256 a6a29f18...); scan cap
+%% parity line 940 (_PROTOCOL_VIOLATION_SCAN_LIMIT = 50). Per-task
+%% max_retries override OUT OF SCOPE (eHermes kanban_card has no such
+%% column -- recorded as follow-up, not folded silently).
+-define(PROTOCOL_VIOLATION_LIMIT, 3).
+-define(PROTOCOL_VIOLATION_SCAN_LIMIT, 50).
 
 -type signature() :: binary().
 -type death() :: #{card_id := binary(),
@@ -61,6 +70,10 @@
                        | {trip, atom(), signature() | undefined}
                        | {uncounted, quota_wall}
                        | {counted, retryable}
+                       %% F-1 fold: below-budget violation -- unified counter
+                       %% untouched, card retryable (upstream status stays
+                       %% ready); payload carries the violation streak count.
+                       | {violation_retryable, pos_integer()}
                        | {error, term()}.
 
 -spec classify(death()) -> {ok, signature()} | none.
@@ -335,27 +348,117 @@ default_branch(Death, _Ctx, RunId, Text, FP, Now, CardId) ->
                           maps:get(claimant, Death, {kanban, node()})),
             {uncounted, quota_wall};
         false ->
-            case maps:get(terminal_provider, Death, false) of
+            case maps:get(protocol_violation, Death, false) of
                 true ->
-                    %% M11: terminal provider sticky at first occurrence.
-                    _ = write_run(RunId, CardId, Text, FP, false, undefined, Now,
-                                  maps:get(outcome, Death, crashed),
-                                  maps:get(claim_lock, Death, undefined),
-                                  maps:get(claimant, Death, {kanban, node()})),
-                    _ = write_event(crashed, Death, RunId, Text, FP, false,
-                                    undefined, undefined, true,
-                                    #{limit_source => terminal_provider},
-                                    Now),
-                    _ = write_event(gave_up, Death, RunId, Text, FP, false,
-                                    undefined, undefined, true,
-                                    #{effective_limit => 1,
-                                      limit_source => terminal_provider},
-                                    Now),
-                    _ = move_blocked(CardId),
-                    {trip, terminal_provider, undefined};
+                    %% F-1 fold (ADR-0007 §7 change request; certified upstream
+                    %% V3d): protocol violations live on their own bounded
+                    %% violation-only streak budget, checked FIRST in upstream
+                    %% _account_crashes (base bytes lines 1259-1288). Must not
+                    %% consume the unified counter (M11 generic path below is
+                    %% untouched for every other death kind).
+                    violation_branch(Death, RunId, Text, FP, Now, CardId);
                 false ->
-                    generic_count(Death, RunId, Text, FP, Now, CardId)
+                    case maps:get(terminal_provider, Death, false) of
+                        true ->
+                            %% M11: terminal provider sticky at first occurrence.
+                            _ = write_run(RunId, CardId, Text, FP, false, undefined, Now,
+                                          maps:get(outcome, Death, crashed),
+                                          maps:get(claim_lock, Death, undefined),
+                                          maps:get(claimant, Death, {kanban, node()})),
+                            _ = write_event(crashed, Death, RunId, Text, FP, false,
+                                            undefined, undefined, true,
+                                            #{limit_source => terminal_provider},
+                                            Now),
+                            _ = write_event(gave_up, Death, RunId, Text, FP, false,
+                                            undefined, undefined, true,
+                                            #{effective_limit => 1,
+                                              limit_source => terminal_provider},
+                                            Now),
+                            _ = move_blocked(CardId),
+                            {trip, terminal_provider, undefined};
+                        false ->
+                            generic_count(Death, RunId, Text, FP, Now, CardId)
+                    end
             end
+    end.
+
+%% ---- F-1 violation-only streak budget (ADR-0007 §7 change request) ------
+
+-spec violation_streak(binary()) -> non_neg_integer().
+violation_streak(CardId) ->
+    %% Event-derived trailing streak: same append-only kanban_events scan
+    %% discipline as counted_count/fp_count (ADR-0006 rule 4 -- no DDL
+    %% uniqueness anywhere). Upstream parity (_protocol_violation_streak,
+    %% base bytes lines 943-970): newest-first walk INCLUDING the death just
+    %% written, rate_limited neutral, any other event breaks the streak,
+    %% scan capped at ?PROTOCOL_VIOLATION_SCAN_LIMIT. Ordering created_ms
+    %% desc with id desc tiebreak; same-millisecond collisions are unordered
+    %% (uuidv7 low bits are random) -- certified case set is collision-free;
+    %% recorded as follow-up if material.
+    Events = [E || {_K, E} <- safe_scan(kanban_events),
+                    event_of(E),
+                    element(1, E) =:= kanban_event,
+                    E#kanban_event.card_id =:= CardId],
+    Sorted = lists:sort(fun(A, B) -> streak_key(A) >= streak_key(B) end,
+                         Events),
+    streak_walk(lists:sublist(Sorted, 1, ?PROTOCOL_VIOLATION_SCAN_LIMIT), 0).
+
+streak_key(E) ->
+    CM = case E#kanban_event.created_ms of
+             N when is_integer(N) -> N;
+             _ -> 0
+         end,
+    {CM, E#kanban_event.id}.
+
+streak_walk([E | Rest], Acc) ->
+    case E#kanban_event.kind of
+        protocol_violation -> streak_walk(Rest, Acc + 1);
+        rate_limited -> streak_walk(Rest, Acc);   %% neutral: upstream parity
+        _ -> Acc                                  %% any other event breaks
+    end;
+streak_walk([], Acc) -> Acc.
+
+violation_branch(Death, RunId, Text, FP, Now, CardId) ->
+    %% Upstream order parity: run + event written FIRST (detect_crashed_
+    %% workers lines 1208-1214), then the streak walk includes the just-
+    %% written death. Event kind protocol_violation -- upstream event_kind
+    %% parity (base bytes line 1109: _DeadWorker(..., "protocol_violation",
+    %% ...)) -- which keeps the death out of every crashed-based counter
+    %% (counted_count, fp_count, battery counted(C)) without touching any
+    %% filter: M1-M13 semantics untouched. Below budget: unified counter
+    %% untouched, card retryable, corrective text rides the event payload
+    %% (last_failure_error parity lines 1225-1234; kanban_card has no
+    %% last_failure_error column). At/over budget: force_trip sticky gave_up
+    %% carrying protocol_violations / protocol_violation_limit keys (lines
+    %% 1272-1288); card blocked, breaker never auto-resumes it.
+    _ = write_run(RunId, CardId, Text, FP, false, undefined, Now,
+                  maps:get(outcome, Death, crashed),
+                  maps:get(claim_lock, Death, undefined),
+                  maps:get(claimant, Death, {kanban, node()})),
+    _ = write_event(protocol_violation, Death, RunId, Text, FP, false,
+                    undefined, undefined, false,
+                    #{protocol_violation => true,
+                      exit_code => maps:get(exit_code, Death, undefined),
+                      corrective_error => Text},
+                    Now),
+    Streak = violation_streak(CardId),
+    Limit = ?PROTOCOL_VIOLATION_LIMIT,
+    case Streak < Limit of
+        true ->
+            %% Below budget: no _record_task_failure equivalent -- must not
+            %% consume the unified budget; card stays retryable.
+            {violation_retryable, Streak};
+        false ->
+            _ = write_event(gave_up, Death, RunId, Text, FP, false,
+                            undefined, undefined, true,
+                            #{protocol_violations => Streak,
+                              protocol_violation_limit => Limit,
+                              effective_limit => Limit,
+                              limit_source => protocol_violation,
+                              trigger_outcome => crashed},
+                            Now),
+            _ = move_blocked(CardId),
+            {trip, protocol_violation, undefined}
     end.
 
 generic_count(Death, RunId, Text, FP, Now, CardId) ->

@@ -77,6 +77,90 @@ path clauses (a)–(e) of card t_53816fb8 one-for-one.
    satisfy the `claim_write(binary(), ...)` contract; no DDL uniqueness
    (ADR-0006 rule 4).
 
+## F-1 fold — violation-only streak budget (ADR-0007 §7 change request)
+
+Raised by quality-engineer @ kanban t_9cf85c59 (battery
+ACC-EHERMES-INFRA-EXEMPT-QE-001 r1, suite sha256
+bedb552314992d2cc706d575711b2dfcdb2d336555dfd1758edf81b62a41528a): certified
+guard case V3d (a protocol-violation death below its bounded violation-only
+budget keeps `consecutive_failures` untouched and the card retryable; upstream
+guard test_infra_exempt_guard.py lines 341-358, identical both variants)
+FAILED in all four mode runs on the fold commit — eHermes `default_branch/7`
+had no protocol_violation branch and the death fell through to `generic_count/5`
+(limit 2).
+
+### Tested commit (F-1 fold)
+
+- `07459bf8b944b323379d3b3efb9be8c3d970c8d2ae59bd889c48b234acd4df37`
+  (branch `fix/f1-violation-streak`, base `0ed6c49` = origin/main at fold time;
+  pathspec-staged: `src/ehr_kanban.erl`, `src/ehr_kanban_accounting.erl`,
+  `test/infra_exempt_guard.escript`, plus this doc row). Foreign lanes
+  (`510da1c` receipt-timeout, dirty gateway/session_worker) excluded via a
+  clean worktree; `git diff 00a9571..base -- src/ test/` touched only the
+  foreign receipt-guard file — tested bytes intact.
+- Certified source of truth (measured, cited, never re-derived): upstream
+  pinned base bytes line 937 `_PROTOCOL_VIOLATION_FAILURE_LIMIT = 3`, line 940
+  scan cap 50, lines 943-970 streak walk (includes the just-closed run;
+  rate_limited neutral; any other closed run breaks), lines 1225-1234
+  below-budget stamp without touching the unified counter, lines 1272-1288
+  at-budget force_trip with `protocol_violations`/`protocol_violation_limit`
+  payload keys.
+
+### Battery re-run (suite bytes UNCHANGED — no re-pin)
+
+| Run | Mode / expect | Result | Notes |
+|---|---|---|---|
+| baseline pre-fix | folded / proposed | 18/19 exit 1 | sole FAIL: V3d |
+| baseline pre-fix | prechange / base | 13/14 exit 1 | sole FAIL: V3d |
+| final post-fix | folded / proposed | **19/19 exit 0** | V3d flipped PASS, zero regressions |
+| final post-fix | prechange / base | **14/14 exit 0** | kill-switch identity |
+| discipline R1 | prechange / proposed | 10/19 | exemption rows still fail pre-change (correct red input) |
+| discipline R4 | folded / base | 9/14 | control not stuck green (5 fails remain) |
+
+Suite runtime sha256 `bedb552314992d2cc706d575711b2dfcdb2d336555dfd1758edf81b62a41528a`
+verified == pin in every run. Evidence dirs: profile scratch
+`f1_baseline_20270101T083636Z` / `f1_postfix_20270101T083722Z` /
+`f1_final_20270101T084253Z` (runner `f1_run_battery.sh`).
+
+### In-tree guard correction + extension
+
+The pre-fix in-tree guard had relabelled upstream V3a (terminal provider) as
+`protocol_violation_guard` and reinterpreted V3d as counted-as-today — the
+exact divergence certified as F-1. Corrected to upstream label parity
+(V3a = terminal-provider sticky, V3d = protocol-violation-below-budget
+retryable) and extended: V3f at-budget force_trip (payload keys
+`protocol_violations`/`protocol_violation_limit`/`effective_limit`/
+`limit_source`), V3g kill-switch identity, V3h streak break by a generic
+crash (streak walk includes the just-written death — upstream parity).
+Guard total: 12/12, 0 failures. Contract test: 0 failures. No-python gate: ok.
+Build: 42 beams.
+
+### Dialyzer gate — harness broken on host (evidence recorded, NOT passed)
+
+The documented harness (`otp-extra` 6.0.2 dialyzer + `core.plt`, the
+`plt/build.sh` beam.smp invocation) does not run on this host today:
+beam.smp rejects erl-style flags (`bad -n option oshell` / usage dump),
+`dialyzer_cl:start/0` is missing (only `start/1`), and
+`dialyzer_options:build_options` hits function_clause on every CLI form
+tried (`--plt`, `--src`, positional, `--plt=`). The parity run's
+2026-12-31 `build.log` success predates this host drift. **No dialyzer-clean
+claim is made for `07459bf8`.** Typespecs on the changed surface were
+manually verified consistent: `death_outcome()` extended with
+`{violation_retryable, pos_integer()}`; `record/2` spec unchanged; new
+functions file-local. The quality-engineer re-certification leg owns the
+gate run with a working harness.
+
+### Scope notes
+
+- Per-task `max_retries` override: out of scope (`kanban_card` has no column
+  today); follow-up noted in code comments, not silently dropped.
+- O-1 (upstream per-tick systemic-fingerprint batch vs eHermes all-time
+  scan): informational only, NOT folded here; raise with
+  principal/quality-architect if a battery extension is wanted.
+- M1-M13 semantics untouched: the violation event kind `protocol_violation`
+  is excluded by every existing crashed-based filter by construction;
+  exemption/cap/cooldown paths byte-unchanged.
+
 ## D-058 boundary
 
 This seat never closes its own verification. The quality-engineer verification

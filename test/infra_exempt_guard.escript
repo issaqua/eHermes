@@ -32,11 +32,23 @@ main([Repo, Dir]) ->
 run_cases() ->
     Checks = [{v1_exempt_requeue, fun v1/0},
               {v2_cap_sticky_escalation, fun v2/0},
-              {v3a_protocol_violation_guard, fun v3a/0},
+              %% Upstream label parity restored by the F-1 fix (kanban
+              %% t_0072e146, ADR-0007 §7 change request): upstream V3a is the
+              %% terminal-provider case and V3d the protocol-violation-below-
+              %% budget case; the pre-fix in-tree guard had relabelled V3a as
+              %% the violation guard and reinterpreted V3d as counted-as-today
+              %% -- the divergence quality-engineer certified as F-1 (battery
+              %% row V3d failed all four modes). V3f/V3g/V3h extend the
+              %% violation-streak path: at-budget force trip, kill-switch
+              %% identity, streak break by a generic crash.
+              {v3a_terminal_provider_sticky, fun v3a/0},
               {v3b_generic_crash_counting, fun v3b/0},
               {v3c_owner_restart_not_exempt, fun v3c/0},
-              {v3d_terminal_provider_sticky, fun v3d/0},
+              {v3d_protocol_violation_below_budget, fun v3d/0},
               {v3e_quota_wall_never_counted, fun v3e/0},
+              {v3f_protocol_violation_at_budget_force_trip, fun v3f/0},
+              {v3g_kill_switch_identical_violation_budget, fun v3g/0},
+              {v3h_streak_break_by_generic_crash, fun v3h/0},
               {v4_kill_switch, fun v4/0},
               {v5_cooldown_spacing, fun v5/0}],
     lists:foldl(fun({Name, Fun}, Acc) ->
@@ -121,20 +133,27 @@ v2() ->
     expect(incidents_cards() =:= 1, "V2 4th death duplicated incidents card"),
     ok.
 
-%% ---- V3a: protocol violation never exempt, counts as today -------------
+%% ---- V3a: terminal provider sticky at first occurrence (upstream V3a) ----
+%% Label parity restored by the F-1 fix (kanban t_0072e146): upstream V3a IS
+%% the terminal-provider case; the pre-fix in-tree guard relabelled it
+%% "protocol_violation_guard" and reinterpreted the violation case as
+%% counted-as-today -- the exact divergence certified as F-1 by
+%% quality-engineer (battery ACC-EHERMES-INFRA-EXEMPT-QE-001 r1 row V3d).
 
 v3a() ->
     {B, C} = seed_card(<<"v3a">>),
     seed_worker_lost(C),
-    D = (death(C, B, ?MARKER_TEXT))#{protocol_violation => true},
+    D = (death(C, B, ?MARKER_TEXT))#{terminal_provider => true},
     expect(ehr_kanban_accounting:classify(D) =:= none,
-           "V3a classify exempted a protocol violation"),
-    case ehr_kanban_accounting:record(D, #{}) of
-        {counted, retryable} -> ok;
-        Other -> throw({fail, "V3a outcome " ++ fmt(Other)})
-    end,
-    expect(length(counted_of(C)) =:= 1, "V3a not counted"),
-    expect(infra_of(C, ?SIG) =:= [], "V3a infra stamp present"),
+           "V3a classify exempted terminal provider"),
+    {trip, terminal_provider, undefined} = ehr_kanban_accounting:record(D, #{}),
+    expect(card_status(C) =:= blocked, "V3a card not blocked"),
+    Gave = events_of(C, gave_up),
+    Gave1 = hd(Gave),
+    expect(length(Gave) =:= 1 andalso Gave1#kanban_event.sticky =:= true,
+           "V3a sticky gave_up missing"),
+    expect(maps:get(limit_source, Gave1#kanban_event.payload, undefined)
+           =:= terminal_provider, "V3a limit_source wrong"),
     ok.
 
 %% ---- V3b: generic crash keeps counting exactly as today ----------------
@@ -169,22 +188,34 @@ v3c() ->
     expect(infra_of(C, ?SIG) =:= [], "V3c infra stamp present"),
     ok.
 
-%% ---- V3d: terminal provider sticky at first occurrence ----------------
+%% ---- V3d: protocol violation below budget keeps the unified counter
+%% untouched (certified upstream expectation: test_infra_exempt_guard.py
+%% lines 341-358, identical both variants; base bytes lines 1225-1234 +
+%% 1259-1271 -- streak < limit -> continue, no _record_task_failure).
+%% F-1 landing parity: event kind protocol_violation (upstream event_kind,
+%% base bytes line 1109), corrective text on the event payload
+%% (last_failure_error parity lines 1225-1234), card stays retryable.
 
 v3d() ->
     {B, C} = seed_card(<<"v3d">>),
-    seed_worker_lost(C),
-    D = (death(C, B, ?MARKER_TEXT))#{terminal_provider => true},
+    D = (death(C, B, ?MARKER_TEXT))#{protocol_violation => true},
     expect(ehr_kanban_accounting:classify(D) =:= none,
-           "V3d classify exempted terminal provider"),
-    {trip, terminal_provider, undefined} = ehr_kanban_accounting:record(D, #{}),
-    expect(card_status(C) =:= blocked, "V3d card not blocked"),
-    Gave = events_of(C, gave_up),
-    Gave1 = hd(Gave),
-    expect(length(Gave) =:= 1 andalso Gave1#kanban_event.sticky =:= true,
-           "V3d sticky gave_up missing"),
-    expect(maps:get(limit_source, Gave1#kanban_event.payload, undefined)
-           =:= terminal_provider, "V3d limit_source wrong"),
+           "V3d classify exempted a protocol violation"),
+    case ehr_kanban_accounting:record(D, #{}) of
+        {violation_retryable, 1} -> ok;
+        Other -> throw({fail, "V3d outcome " ++ fmt(Other)})
+    end,
+    expect(counted_of(C) =:= [], "V3d unified counter consumed"),
+    expect(card_status(C) =:= todo, "V3d card not retryable"),
+    expect(events_of(C, gave_up) =:= [], "V3d gave_up emitted below budget"),
+    PV = events_of(C, protocol_violation),
+    expect(length(PV) =:= 1, "V3d protocol_violation event missing"),
+    PV1 = hd(PV),
+    P = PV1#kanban_event.payload,
+    expect(maps:get(protocol_violation, P, false) =:= true,
+           "V3d payload marker missing"),
+    expect(maps:get(corrective_error, P, undefined) =:= ?MARKER_TEXT,
+           "V3d corrective text missing (last_failure_error parity)"),
     ok.
 
 %% ---- V3e: quota wall never counted (curated pattern, #117009 class) ----
@@ -201,6 +232,93 @@ v3e() ->
     expect(ehr_kanban_accounting:classify(D) =:= none, "V3e classify exempted"),
     {uncounted, quota_wall} = ehr_kanban_accounting:record(D, #{}),
     expect(counted_of(C) =:= [], "V3e quota wall got counted"),
+    ok.
+
+%% ---- V3f: violation streak AT budget -> force_trip sticky with the
+%% certified payload keys (upstream base bytes lines 1272-1288:
+%% _record_task_failure force_trip=True, failure_limit=violation_limit,
+%% event_payload_extra protocol_violations / protocol_violation_limit).
+
+v3f() ->
+    {B, C} = seed_card(<<"v3f">>),
+    D = (death(C, B, ?MARKER_TEXT))#{protocol_violation => true},
+    %% explicit now_ms: deterministic streak-walk ordering (same-ms events
+    %% tiebreak on random uuidv7 low bits -- recorded limitation).
+    N0 = os:system_time(milli_seconds),
+    {violation_retryable, 1} = ehr_kanban_accounting:record(D, #{now_ms => N0}),
+    {violation_retryable, 2} = ehr_kanban_accounting:record(D, #{now_ms => N0 + 1}),
+    case ehr_kanban_accounting:record(D, #{now_ms => N0 + 2}) of
+        {trip, protocol_violation, undefined} -> ok;
+        Other -> throw({fail, "V3f third death " ++ fmt(Other)})
+    end,
+    expect(card_status(C) =:= blocked, "V3f card not blocked at budget"),
+    Gave = events_of(C, gave_up),
+    expect(length(Gave) =:= 1, "V3f gave_up != 1"),
+    G1 = hd(Gave),
+    expect(G1#kanban_event.sticky =:= true, "V3f gave_up not sticky"),
+    GP = G1#kanban_event.payload,
+    expect(maps:get(protocol_violations, GP, undefined) =:= 3,
+           "V3f protocol_violations key wrong"),
+    expect(maps:get(protocol_violation_limit, GP, undefined) =:= 3,
+           "V3f protocol_violation_limit key wrong"),
+    expect(maps:get(effective_limit, GP, undefined) =:= 3,
+           "V3f effective_limit wrong"),
+    expect(maps:get(limit_source, GP, undefined) =:= protocol_violation,
+           "V3f limit_source wrong"),
+    expect(length(events_of(C, protocol_violation)) =:= 3,
+           "V3f violation events != 3"),
+    expect(counted_of(C) =:= [], "V3f unified counter consumed"),
+    ok.
+
+%% ---- V3g: the violation budget is pre-change accounting -- identical with
+%% HERMES_KANBAN_INFRA_EXEMPT=0 and default-on (upstream V3d expectation is
+%% identical in both variants; the battery runs it in all four modes).
+
+v3g() ->
+    os:putenv("HERMES_KANBAN_INFRA_EXEMPT", "0"),
+    try
+        {B, C} = seed_card(<<"v3g">>),
+        D = (death(C, B, ?MARKER_TEXT))#{protocol_violation => true},
+        case ehr_kanban_accounting:record(D, #{}) of
+            {violation_retryable, 1} -> ok;
+            Other -> throw({fail, "V3g outcome " ++ fmt(Other)})
+        end,
+        expect(counted_of(C) =:= [],
+               "V3g unified counter consumed with switch off"),
+        expect(card_status(C) =:= todo, "V3g card not retryable with switch off"),
+        expect(events_of(C, gave_up) =:= [], "V3g gave_up with switch off")
+    after
+        os:putenv("HERMES_KANBAN_INFRA_EXEMPT", "1")
+    end,
+    ok.
+
+%% ---- V3h: a generic crash between violations breaks the streak (upstream
+%% _protocol_violation_streak: any non-violation closed run breaks it), and
+%% the unified counter keeps counting exactly as today (M11 untouched).
+
+v3h() ->
+    {B, C} = seed_card(<<"v3h">>),
+    PV = (death(C, B, ?MARKER_TEXT))#{protocol_violation => true},
+    %% explicit now_ms per death: deterministic newest-first ordering for
+    %% the streak walk (mixed event kinds make order observable).
+    N0 = os:system_time(milli_seconds),
+    {violation_retryable, 1} = ehr_kanban_accounting:record(PV, #{now_ms => N0}),
+    G = (death(C, B, <<"plain nonzero exit">>))#{worker_lost_reason => undefined,
+                                                 exit_code => undefined,
+                                                 attempt_note => undefined,
+                                                 loss_claim_lock => undefined},
+    {counted, retryable} = ehr_kanban_accounting:record(G, #{now_ms => N0 + 1}),
+    expect(length(counted_of(C)) =:= 1, "V3h generic death not counted"),
+    %% streak walk newest-first INCLUDES the just-written death (upstream
+    %% parity): the current violation counts itself -> 1; the generic
+    %% crashed event breaks right after, so prior violations do NOT extend
+    %% (unbroken it would be 2). 1 < 3 -> retryable.
+    {violation_retryable, 1} = ehr_kanban_accounting:record(PV, #{now_ms => N0 + 2}),
+    expect(length(counted_of(C)) =:= 1, "V3h unified counter moved"),
+    expect(card_status(C) =:= todo, "V3h card not retryable"),
+    expect(events_of(C, gave_up) =:= [], "V3h gave_up emitted"),
+    expect(length(events_of(C, protocol_violation)) =:= 2,
+           "V3h violation events != 2"),
     ok.
 
 %% ---- V4: kill-switch restores pre-change accounting, no redeploy -------
