@@ -175,8 +175,17 @@ account_death(CardId, C, R) ->
             {error, {infra_requeue,
                      #{signature => Sig, ordinal => Ord, guard => Guard}, R}};
         {trip, Kind, Sig} ->
-            %% accounting moved the card blocked (M7 cap / M11 sticky trips).
+            %% accounting moved the card blocked (M7 cap / M11 sticky trips /
+            %% F-1 violation-streak force trip).
             {error, {accounting_trip, Kind, Sig, R}};
+        {violation_retryable, Streak} ->
+            %% F-1 fold (ADR-0007 §7): below-budget violation keeps the card
+            %% retryable -- upstream status stays ready (base bytes lines
+            %% 1225-1234 stamp last_failure_error WITHOUT touching
+            %% consecutive_failures; the corrective text rides the
+            %% protocol_violation event payload).
+            _ = move_card(CardId, todo),
+            {error, {protocol_violation_below_budget, #{streak => Streak}, R}};
         {uncounted, quota_wall} ->
             %% M11: quota walls never counted; today's behaviour stands.
             _ = move_card(CardId, error),
