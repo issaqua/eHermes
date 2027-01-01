@@ -12,9 +12,31 @@
 %% A case that is green today is a no-regression baseline (G7) or a regression
 %% pin (G3a, G6-ii); it is never counted as a red case.
 %%
-%% Wiring into scripts/run_tests.sh is deliberately deferred to the
-%% implementation card (t_851fee46) so the build leg stays green until the
-%% semantics land; invocation: escript test/receipt_timeout_guard.escript <repo> <dir>
+%% Wired into scripts/run_tests.sh as DIR3 by the implementation card
+%% t_851fee46 (commit 0530afc); invocation: escript test/receipt_timeout_guard.escript <repo> <dir>
+%%
+%% QUALITY-LANE EDIT (kanban t_7791fd76, 2027-01-01, suite sha re-pinned
+%% post-edit — edit row in the fix commit message): three suite-harness
+%% defects fixed on the wired leg at tested commit 0530afc, all independently
+%% re-measured by this seat from RM probe evidence (t_67809d9b) + own probes:
+%%  D1 capture dispatch: OTP-29 log/2 delivers (EventMap, ConfigMap) — the
+%%     level atom lives INSIDE the event map; the pre-fix runtime-loaded
+%%     capture module extracted level/msg from the config map -> {unknown}
+%%     rows, prefix match never hit; runtime-loaded delivery also measured
+%%     flaky. Fix: handler moved into this startup-loaded module with
+%%     defensive msg-key discrimination, registered BEFORE application:start,
+%%     primary logger level all (S2 debug delivery measured absent under the
+%%     default primary config — rm_logger_probe default vs all runs).
+%%  D2 G6/G10b arithmetic: blackhole provider timeout 1200 > seam min(S,B)
+%%     = 1000 -> seam preempts -> R1 classify -> retry exhaustion != expected
+%%     header_read_failed shape. Fix: provider timeout 800 < slice 1000.
+%%  D3 latent sig_count: Sid parameter declared but ignored -> G6 absolute
+%%     zero-check contaminated by g1's legitimate S1 row. Fix: structural
+%%     session-id extraction + exact per-session filtering (narrowness
+%%     strengthened).
+%% No semantics weakened: S1-S5 byte-exact prefixes, G10 narrowness, G9 span
+%% field checks preserved. No src/ touched (implementation semantics landed
+%% at 0530afc; byte-exact emissions proven by independent raw capture).
 %%
 %% Runtime facts measured by probe on this OTP build (2027-01-01, q_probe2-4):
 %%  - prompt-seam call timeout exit reason: {timeout,{gen_server,call,[Pid,{prompt,...},T]}}
@@ -25,7 +47,8 @@
 
 -include("../src/ehermes.hrl").
 
--export([main/1]).
+-export([main/1, init/1, handle_event/2, handle_info/2, terminate/2,
+         code_change/3, log/2]).
 
 %% R8 signature prefixes (byte-exact eHermes set; upstream originals pinned in
 %% spec §2.6 for census reference — upstream signatures stay byte-identical upstream).
@@ -60,7 +83,9 @@ main([Repo, Dir]) ->
     application:set_env(ehermes, rate_limit_cooldown_ms, 300000),
     application:set_env(ehermes, model_configs, #{
         <<"guard-ok">> => #{url => OkUrl, timeout_ms => 2000},
-        <<"guard-blackhole">> => #{url => BhUrl, timeout_ms => 1200}}),
+        %% D2 fix (t_7791fd76): provider timeout MUST be < slice 1000 so the
+        %% value-error path wins the seam race (see G6 arithmetic note).
+        <<"guard-blackhole">> => #{url => BhUrl, timeout_ms => 800}}),
     application:set_env(ehermes, ehr_receipt_slice_ms, ?SLICE_MS),
     application:set_env(ehermes, ehr_receipt_margin_ms, ?MARGIN_MS),
     application:set_env(ehermes, ehr_receipt_ring_size, ?RING_SIZE),
@@ -242,6 +267,18 @@ g5() ->
 %% (i) predicate red today: is_receipt_timeout/1 undefined (== upstream base
 %%     C8-base AttributeError approach). (ii) no-retry green today and post-impl.
 %% (iii) S1 narrowness red today (absent) / must stay 0 post-impl.
+%% ARITHMETIC re-derived (t_7791fd76 D2): R4 seam timeout = min(S,B) =
+%% min(1000,8000) = 1000. At provider timeout 1200 the seam always fires
+%% first -> R1 prompt-seam classification -> retry chain to exhaustion ->
+%% observed {receipt_authority_exhausted,guard-g6} != expected
+%% {header_read_failed,timeout}, count 5 != 1 (G1+G6 jointly unsatisfiable:
+%% G1's gate arithmetic mandates seam < 1500, G6 needs provider < seam).
+%% Provider timeout set to 800 < slice 1000 -> provider value-error fires
+%% first -> passes through unchanged, count 1, no retry, no S1.
+%% SPEC-DIVERGENCE note (spec record, per t_7791fd76 body): upstream C6's
+%% provider-value-error vs receipt-seam-timeout distinction collapses in
+%% eHermes whenever provider timeout >= seam timeout — the prompt seam wraps
+%% the whole turn.
 g6() ->
     Sid = <<"guard-g6">>,
     BhTab = counter_tab(bh_http2),
@@ -383,7 +420,8 @@ g10() ->
     _ = ingest(SidA, <<"guard-ok">>, 4500),
     expect(sig_count(?SIG_S1, SidA) - B0 >= 1, "G10a S1 absent on retry case"),
     expect(sig_count(?SIG_S3, SidA) =:= B1, "G10a S3 fired on retry case"),
-    %% (b) generic provider timeout -> S1 NEVER (narrowness, == C6)
+    %% (b) generic provider timeout -> S1 NEVER (narrowness, == C6). Shares
+    %% the guard-blackhole model; inherits the D2 arithmetic fix (800 < slice).
     SidB = <<"guard-g10g">>,
     B2 = sig_count(?SIG_S1, SidB),
     _ = ingest(SidB, <<"guard-blackhole">>, 8000),
@@ -422,19 +460,31 @@ g10() ->
 %% ---- harness helpers ------------------------------------------------------------
 
 install_log_capture() ->
-    %% OTP 29 measured (q_probe9): error_logger:warning_msg routes through the
-    %% new logger app — events land at logger handlers as
-    %% {log, #{level => L, msg => {report, #{format => F, args => A}}}, Conf};
-    %% the handler module must export log/2; the default tty handler keeps
-    %% printing until removed. error_logger:tty(false) alone does NOT quiet it.
-    Dir = filename:join(tmp_capture_dir(), "capture_mod"),
-    ok = filelib:ensure_dir(filename:join(Dir, "x")),
-    Src = filename:join(Dir, "ehr_guard_log_capture.erl"),
-    ok = file:write_file(Src, capture_src()),
-    {ok, ehr_guard_log_capture} = compile:file(Src, [{outdir, Dir}]),
-    code:add_patha(Dir),
-    {module, ehr_guard_log_capture} = code:load_file(ehr_guard_log_capture),
-    ok = logger:add_handler(receipt_guard_lh, ehr_guard_log_capture, #{}),
+    %% OTP-29 measured dispatch facts (2027-01-01; rm_logger_probe default+all
+    %% runs and probe_guard_ctx raw capture — kanban t_67809d9b / t_851fee46
+    %% evidence attachments):
+    %%  - log/2 handlers receive (EventMap, ConfigMap): the level atom lives
+    %%    INSIDE the event map (level => warning), the config map carries
+    %%    id/module/formatter and never msg. The pre-fix capture module named
+    %%    the args (Level, Event) and extracted level/msg from the config map
+    %%    -> {unknown,<<"unknown">>} rows -> prefix match never hit.
+    %%  - under the DEFAULT primary logger config, debug-level events are
+    %%    never delivered to handlers at all (rm_logger_probe default run:
+    %%    logger:debug absent; level=all run: present) -> S2 unsatisfiable
+    %%    without raising the primary level.
+    %%  - delivery to runtime-loaded (compile+load_file) handler modules is
+    %%    flaky (probe_cap16: 1 event to the runtime module, 0 to the
+    %%    startup-loaded main module; probe_guard_ctx: 1/2 to the runtime
+    %%    capture module vs 2/2 to the startup-loaded main module). The
+    %%    escript main module IS startup-loaded and measured reliable in both
+    %%    probe runs -> the capture handler lives in this module (log/2 +
+    %%    handler callbacks exported) and is registered BEFORE
+    %%    application:start so app-start emissions are captured too.
+    %%  - error_logger legacy events arrive as msg => {report, #{format => F,
+    %%    args => A, label => ...}}; native logger:debug/2 arrives as a plain
+    %%    {Format, Args} tuple. text_of/1 below handles both shapes.
+    logger:set_primary_config(level, all),
+    ok = logger:add_handler(receipt_guard_lh, ?MODULE, #{}),
     %% probe9 measured: bare ok on this build
     case logger:remove_handler(default) of
         ok -> ok;
@@ -442,41 +492,60 @@ install_log_capture() ->
         Other -> throw({fail, "default logger handler removal: " ++ fmt(Other)})
     end.
 
-capture_src() ->
-    "-module(ehr_guard_log_capture).\n"
-    "-export([init/1, handle_event/2, log/2, terminate/2, code_change/3]).\n"
-    "init(_) -> {ok, 0}.\n"
-    "log(Level, Event) -> handle_event({log, Event, #{}}, 0).\n"
-    "handle_event({log, Event, _Conf}, State) ->\n"
-    "    Tab = ensure_tab(),\n"
-    "    ets:insert(Tab, {maps:get(level, Event, unknown), text_of(maps:get(msg, Event, unknown))}),\n"
-    "    {ok, State};\n"
-    "handle_event(_E, State) -> {ok, State}.\n"
-    "handle_info(_I, State) -> {ok, State}.\n"
-    "terminate(_R, _S) -> ok.\n"
-    "code_change(_V, S, _E) -> {ok, S}.\n"
-    "ensure_tab() ->\n"
-    "    case ets:info(ehr_guard_capture) of\n"
-    "        undefined -> ets:new(ehr_guard_capture, [named_table, public, bag]);\n"
-    "        _ -> ehr_guard_capture\n"
-    "    end.\n"
-    "text_of({report, #{format := F, args := A}}) ->\n"
-    "    try list_to_binary(io_lib:format(F, A))\n"
-    "    catch _:_ -> list_to_binary(io_lib:format(\"~tp\", [F]))\n"
-    "    end;\n"
-    "text_of({string, B}) when is_binary(B) -> B;\n"
-    "text_of(T) -> list_to_binary(io_lib:format(\"~tp\", [T])).\n".
+%% ---- logger capture handler (startup-loaded receiver; see install_log_capture) ----
 
-tmp_capture_dir() ->
-    D = filename:join(system_tmp(), "receipt-guard-capture"),
-    ok = filelib:ensure_dir(filename:join(D, "x")),
-    D.
-
-system_tmp() ->
-    case os:getenv("TMPDIR") of
-        false -> "/tmp";
-        D -> D
+log(A, B) ->
+    %% Defensive arg discrimination: the event map is whichever argument
+    %% carries a msg key (the config map carries id/module/formatter, never
+    %% msg). Handles the measured OTP-29 (EventMap, ConfigMap) shape without
+    %% trusting arg order, and a (Level, Event) shape if a build dispatches it.
+    case is_map(A) andalso maps:is_key(msg, A) of
+        true -> record_event(A);
+        false ->
+            case is_map(B) andalso maps:is_key(msg, B) of
+                true -> record_event(B);
+                false -> ok
+            end
     end.
+
+record_event(Event) ->
+    Tab = ensure_capture_tab(),
+    ets:insert(Tab, {maps:get(level, Event, unknown),
+                      text_of(maps:get(msg, Event, unknown)),
+                      extract_sid(Event)}),
+    ok.
+
+ensure_capture_tab() ->
+    case ets:info(ehr_guard_capture) of
+        undefined -> ets:new(ehr_guard_capture, [named_table, public, bag]);
+        _ -> ehr_guard_capture
+    end.
+
+%% Session-id extraction for per-session narrowness (D3): S1/S3/S4/S5 arrive
+%% as error_logger report events with args => [Sid]; telemetry S2 spans arrive
+%% as logger:debug("...span: ~p", [SpanMap]) plain-tuple msg with session_id
+%% inside the map; the notice span likewise via report args [SpanMap].
+extract_sid(Event) ->
+    case maps:get(msg, Event, none) of
+        {report, #{args := [Sid]}} when is_binary(Sid) -> Sid;
+        {report, #{args := [Span]}} when is_map(Span) -> maps:get(session_id, Span, none);
+        {_Format, [Sid]} when is_binary(Sid) -> Sid;
+        {_Format, [Span]} when is_map(Span) -> maps:get(session_id, Span, none);
+        _ -> none
+    end.
+
+text_of({report, #{format := F, args := A}}) ->
+    try list_to_binary(io_lib:format(F, A))
+    catch _:_ -> list_to_binary(io_lib:format("~tp", [F]))
+    end;
+text_of({string, B}) when is_binary(B) -> B;
+text_of(T) -> list_to_binary(io_lib:format("~tp", [T])).
+
+init(_) -> {ok, 0}.
+handle_event(_E, S) -> {ok, S}.
+handle_info(_I, S) -> {ok, S}.
+terminate(_R, _S) -> ok.
+code_change(_V, S, _E) -> {ok, S}.
 
 counter_tab(Key) ->
     Tab = list_to_atom("guard_counter_" ++ atom_to_list(Key)),
@@ -542,14 +611,23 @@ ingest(Sid, Model, TimeoutMs) ->
                                       model => Model,
                                       meta => #{timeout_ms => TimeoutMs}}).
 
-sig_count(Sig, _Sid) ->
+sig_count(Sig, Sid) ->
+    %% Per-session narrowness (D3 fix): prefix match on the formatted text AND
+    %% exact session-id equality on the structurally extracted sid. The
+    %% pre-fix version ignored its Sid parameter (declared, unused) — G6's
+    %% absolute zero-check would otherwise count g1's legitimate S1 row
+    %% (cross-case contamination); exact equality also avoids substring
+    %% prefix collisions (guard-g1 is a prefix of guard-g10r).
     case ets:info(ehr_guard_capture) of
         undefined -> 0;
         _ ->
-            lists:foldl(fun({_L, Bin}, Acc) ->
+            lists:foldl(fun({_L, Bin, RSid}, Acc) ->
                 case binary:match(Bin, Sig) of
                     nomatch -> Acc;
-                    _ -> Acc + 1
+                    _ -> case RSid of
+                             Sid -> Acc + 1;
+                             _ -> Acc
+                         end
                 end
             end, 0, ets:tab2list(ehr_guard_capture))
     end.
